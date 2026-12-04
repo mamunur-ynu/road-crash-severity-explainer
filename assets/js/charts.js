@@ -34,34 +34,34 @@ export function dotChart(el, opts) {
     let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${id}-t" aria-describedby="${id}-d">`;
     s += `<title id="${id}-t">${esc(opts.title)}</title><desc id="${id}-d">${esc(opts.desc || '')} Axis runs from ${axis[0]}% to ${axis[1]}%. Use the arrow keys to move between groups.</desc>`;
     for (let v = axis[0]; v <= axis[1]; v += step) {
-      s += `<line x1="${X(v)}" x2="${X(v)}" y1="${top - 4}" y2="${H - axisH}" stroke="#E8EDF2"/>`;
-      s += `<text x="${X(v)}" y="${H - 12}" text-anchor="middle" font-size="12.5" fill="#536170">${v}%</text>`;
+      s += `<line x1="${X(v)}" x2="${X(v)}" y1="${top - 4}" y2="${H - axisH}" stroke="var(--line-2)"/>`;
+      s += `<text x="${X(v)}" y="${H - 12}" text-anchor="middle" font-size="12.5" fill="var(--ink-2)">${v}%</text>`;
     }
     const ox = X(opts.overall);
     const lx = Math.min(Math.max(ox, x0 + 64), x1 - 64);
-    s += `<line x1="${ox}" x2="${ox}" y1="${top - 4}" y2="${H - axisH}" stroke="#536170" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-    s += `<text x="${lx}" y="12" text-anchor="middle" font-size="12.5" font-weight="600" fill="#536170">All crashes ${opts.overall.toFixed(1)}%</text>`;
+    s += `<line x1="${ox}" x2="${ox}" y1="${top - 4}" y2="${H - axisH}" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    s += `<text x="${lx}" y="12" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink-2)">All crashes ${opts.overall.toFixed(1)}%</text>`;
     groups.forEach((g, i) => {
       const y0 = top + i * rowH, cy = stacked ? y0 + 54 : y0 + rowH / 2;
       const lab = `${g.name}: ${g.p.toFixed(1)}% of ${fmtInt(g.n)} crashes were serious, 95% interval ${g.lo.toFixed(1)} to ${g.hi.toFixed(1)} percent${g.small ? '. Small sample, interpret with caution' : ''}`;
       s += `<g class="pt" style="--i:${i}" data-i="${i}" tabindex="${i === 0 ? 0 : -1}" role="img" aria-label="${esc(lab)}">`;
       s += `<rect class="hit" x="0" y="${y0}" width="${W}" height="${rowH}" rx="6"/>`;
       if (stacked) {
-        s += `<text x="10" y="${y0 + 20}" font-size="15" font-weight="650" fill="#17212B">${esc(g.name)}</text>`;
-        s += `<text x="${W - 14}" y="${y0 + 20}" text-anchor="end" font-size="15" font-weight="700" fill="#16324F">${g.p.toFixed(1)}%</text>`;
-        s += `<text x="10" y="${y0 + 36}" font-size="12.5" fill="${g.small ? '#A64B00' : '#536170'}">${fmtInt(g.n)} crashes${g.small ? ' · few crashes, wide interval' : ''}</text>`;
+        s += `<text x="10" y="${y0 + 20}" font-size="15" font-weight="650" fill="var(--ink)">${esc(g.name)}</text>`;
+        s += `<text x="${W - 14}" y="${y0 + 20}" text-anchor="end" font-size="15" font-weight="700" fill="var(--navy)">${g.p.toFixed(1)}%</text>`;
+        s += `<text x="10" y="${y0 + 36}" font-size="12.5" fill="${g.small ? 'var(--amber)' : 'var(--ink-2)'}">${fmtInt(g.n)} crashes${g.small ? ' · few crashes, wide interval' : ''}</text>`;
       } else {
-        s += `<text x="${labelW}" y="${cy - 2}" text-anchor="end" font-size="15" font-weight="650" fill="#17212B">${esc(g.name)}</text>`;
-        s += `<text x="${labelW}" y="${cy + 15}" text-anchor="end" font-size="12.5" fill="${g.small ? '#A64B00' : '#536170'}">${fmtInt(g.n)} crashes${g.small ? ' · few' : ''}</text>`;
-        s += `<text x="${x1 + 14}" y="${cy - 2}" font-size="15" font-weight="700" fill="#16324F">${g.p.toFixed(1)}%</text>`;
-        s += `<text x="${x1 + 14}" y="${cy + 15}" font-size="12.5" fill="#536170">${g.lo.toFixed(1)}–${g.hi.toFixed(1)}</text>`;
+        s += `<text x="${labelW}" y="${cy - 2}" text-anchor="end" font-size="15" font-weight="650" fill="var(--ink)">${esc(g.name)}</text>`;
+        s += `<text x="${labelW}" y="${cy + 15}" text-anchor="end" font-size="12.5" fill="${g.small ? 'var(--amber)' : 'var(--ink-2)'}">${fmtInt(g.n)} crashes${g.small ? ' · few' : ''}</text>`;
+        s += `<text x="${x1 + 14}" y="${cy - 2}" font-size="15" font-weight="700" fill="var(--navy)">${g.p.toFixed(1)}%</text>`;
+        s += `<text x="${x1 + 14}" y="${cy + 15}" font-size="12.5" fill="var(--ink-2)">${g.lo.toFixed(1)}–${g.hi.toFixed(1)}</text>`;
       }
       const lo = Math.max(g.lo, axis[0]), hi = Math.min(g.hi, axis[1]);
-      s += `<g class="wh"><line x1="${X(lo)}" x2="${X(hi)}" y1="${cy}" y2="${cy}" stroke="#16324F" stroke-width="2.5" stroke-linecap="round"/>`;
-      s += `<line x1="${X(lo)}" x2="${X(lo)}" y1="${cy - 6}" y2="${cy + 6}" stroke="#16324F" stroke-width="2"/><line x1="${X(hi)}" x2="${X(hi)}" y1="${cy - 6}" y2="${cy + 6}" stroke="#16324F" stroke-width="2"/></g>`;
+      s += `<g class="wh"><line x1="${X(lo)}" x2="${X(hi)}" y1="${cy}" y2="${cy}" stroke="var(--navy)" stroke-width="2.5" stroke-linecap="round"/>`;
+      s += `<line x1="${X(lo)}" x2="${X(lo)}" y1="${cy - 6}" y2="${cy + 6}" stroke="var(--navy)" stroke-width="2"/><line x1="${X(hi)}" x2="${X(hi)}" y1="${cy - 6}" y2="${cy + 6}" stroke="var(--navy)" stroke-width="2"/></g>`;
       s += g.small
-        ? `<circle cx="${X(g.p)}" cy="${cy}" r="7" fill="#fff" stroke="#A64B00" stroke-width="3"/>`
-        : `<circle cx="${X(g.p)}" cy="${cy}" r="7" fill="#0F766E" stroke="#fff" stroke-width="2"/>`;
+        ? `<circle cx="${X(g.p)}" cy="${cy}" r="7" fill="var(--card)" stroke="var(--amber)" stroke-width="3"/>`
+        : `<circle cx="${X(g.p)}" cy="${cy}" r="7" fill="var(--teal)" stroke="var(--card)" stroke-width="2"/>`;
       s += `</g>`;
     });
     plot.innerHTML = s + '</svg>';

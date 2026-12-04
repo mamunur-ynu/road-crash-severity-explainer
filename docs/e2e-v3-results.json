@@ -1,0 +1,177 @@
+[
+ [
+  "theme starts light",
+  true,
+  ""
+ ],
+ [
+  "theme toggles to dark",
+  true,
+  ""
+ ],
+ [
+  "dark theme persists after reload",
+  true,
+  ""
+ ],
+ [
+  "dark background applied",
+  true,
+  "rgb(13, 22, 32)"
+ ],
+ [
+  "toggles back to light",
+  true,
+  ""
+ ],
+ [
+  "forest shows 17 factor rows in full model",
+  true,
+  17
+ ],
+ [
+  "model switch changes rows (surface only = 4)",
+  true,
+  4
+ ],
+ [
+  "sub line updates",
+  true,
+  ""
+ ],
+ [
+  "forest keyboard moves focus",
+  true,
+  ""
+ ],
+ [
+  "forest tooltip shows OR",
+  true,
+  ""
+ ],
+ [
+  "aria label names interval vs 1",
+  true,
+  ""
+ ],
+ [
+  "every chart card has tools",
+  true,
+  9
+ ],
+ [
+  "PNG export downloads a real image",
+  true,
+  142781
+ ],
+ [
+  "SVG export is self-contained (no var(), no hit rects)",
+  true,
+  ""
+ ],
+ [
+  "fullscreen toggles on",
+  true,
+  ""
+ ],
+ [
+  "fullscreen toggles off",
+  true,
+  ""
+ ],
+ [
+  "drawer opens",
+  true,
+  ""
+ ],
+ [
+  "drawer closes with Escape",
+  true,
+  ""
+ ],
+ [
+  "sort by crashes puts largest first",
+  true,
+  "Dry"
+ ],
+ [
+  "aria-sort descending",
+  true,
+  ""
+ ],
+ [
+  "table still has 13 data rows",
+  true,
+  13
+ ],
+ [
+  "prototype notice visible in hero",
+  true,
+  ""
+ ],
+ [
+  "no console errors/warnings",
+  true,
+  []
+ ],
+ [
+  "no horizontal overflow 320px light",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 320px dark",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 375px light",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 375px dark",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 768px light",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 768px dark",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 1024px light",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 1024px dark",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 1440px light",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 1440px dark",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 1920px light",
+  true,
+  "over=0 wide=0"
+ ],
+ [
+  "no horizontal overflow 1920px dark",
+  true,
+  "over=0 wide=0"
+ ]
+]

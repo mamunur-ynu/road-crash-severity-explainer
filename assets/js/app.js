@@ -3,6 +3,9 @@ import { selectGroups, OVERALL, byName, jointCell, summaryRows, toCSV } from './
 import { compare, signed, fmtP, fmtInt, wilson } from './stats.js';
 import { dotChart } from './charts.js';
 import { initCompare } from './compare.js';
+import { ADJ } from './adj.js';
+import { forestChart } from './forest.js';
+import { initTheme, addToolbars, initDrawer } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const set = (id, html) => { const e = $(id); if (e) e.innerHTML = html; };
@@ -51,17 +54,57 @@ function buildCharts() {
   });
 }
 
+
+/* ---------- adjusted analysis (forest plot) ---------- */
+function buildAdj() {
+  const keys = ['M0_surface_only', 'M1_surface_road', 'M2_full'];
+  const seg = $('adjSeg'); let chart; let cur = 'M2_full';
+  const sub = (m) => `${ADJ.models[m].label}: ${fmtInt(ADJ.models[m].n)} crashes with complete information · AIC ${ADJ.models[m].aic.toFixed(1)} · McFadden R² ${ADJ.models[m].r2.toFixed(4)}`;
+  const draw = (m) => {
+    cur = m; set('adjSub', sub(m));
+    seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+    const terms = ADJ.models[m].terms;
+    if (chart) chart.update(terms);
+    else chart = forestChart($('cAdj'), { terms, title: 'Adjusted odds ratios of a serious injury', desc: 'Odds ratio and 95% interval for each factor level against its reference group.' });
+  };
+  keys.forEach((m) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m; b.textContent = ADJ.models[m].label; b.onclick = () => draw(m); seg.appendChild(b); });
+  draw(cur);
+}
+
 /* ---------- table & downloads ---------- */
+const COLS = [['name', 'Group', false], ['n', 'Crashes', true], ['k', 'Serious', true], ['fatal', 'Fatal', true], ['p', 'Serious share', true], ['hi', '95% interval', true]];
+const sortState = { key: null, dir: 1 };
 function buildTable() {
-  let h = '<table><caption>Serious share by road surface and road type, Great Britain 2023. Includes unknown and missing categories.</caption><thead><tr><th scope="col">Group</th><th scope="col">Crashes</th><th scope="col">Serious</th><th scope="col">Fatal</th><th scope="col">Serious share</th><th scope="col">95% interval</th></tr></thead><tbody>';
-  let cur = '', plain = 'Group\tCrashes\tSerious\tFatal\tSerious share %\t95% interval\n';
-  summaryRows().forEach((r) => {
-    if (r.dimension !== cur) { cur = r.dimension; h += `<tr><th colspan="6" scope="colgroup">${cur}</th></tr>`; }
-    h += `<tr><th scope="row" style="font-weight:400">${r.name}</th><td>${fmtInt(r.n)}</td><td>${fmtInt(r.k)}</td><td>${fmtInt(r.fatal)}</td><td>${r.p.toFixed(2)}%</td><td>${r.lo.toFixed(1)}–${r.hi.toFixed(1)}%</td></tr>`;
-    plain += `${r.name}\t${r.n}\t${r.k}\t${r.fatal}\t${r.p.toFixed(2)}\t${r.lo.toFixed(1)}-${r.hi.toFixed(1)}\n`;
-  });
-  $('tbl').innerHTML = h + '</tbody></table>';
-  $('copyTbl').onclick = async () => { try { await navigator.clipboard.writeText(plain); toast('Table copied'); } catch { window.prompt('Copy this text:', plain); } };
+  const base = summaryRows();
+  const draw = () => {
+    const rows = base.map((r) => ({ ...r }));
+    const dims = [...new Set(rows.map((r) => r.dimension))];
+    const cmp = (x, y) => (sortState.key === 'name' ? x.name.localeCompare(y.name) : x[sortState.key] - y[sortState.key]) * sortState.dir;
+    let h = '<table><caption>Serious share by road surface and road type, Great Britain 2023. Includes unknown and missing categories. Use the column buttons to sort within each group of rows.</caption><thead><tr>';
+    COLS.forEach(([key, lab]) => {
+      const on = sortState.key === key, dirTxt = on ? (sortState.dir === 1 ? 'ascending' : 'descending') : 'none';
+      h += `<th scope="col" aria-sort="${dirTxt}"><button type="button" data-k="${key}" aria-label="Sort by ${lab}${on ? ', currently ' + dirTxt : ''}">${lab}<span aria-hidden="true">${on ? (sortState.dir === 1 ? '▲' : '▼') : ''}</span></button></th>`;
+    });
+    h += '</tr></thead><tbody>';
+    let plain = 'Group\tCrashes\tSerious\tFatal\tSerious share %\t95% interval\n';
+    dims.forEach((d) => {
+      h += `<tr><th colspan="6" scope="colgroup">${d}</th></tr>`;
+      let list = rows.filter((r) => r.dimension === d);
+      if (sortState.key) list = list.sort(cmp);
+      list.forEach((r) => {
+        h += `<tr><th scope="row" style="font-weight:400">${r.name}</th><td>${fmtInt(r.n)}</td><td>${fmtInt(r.k)}</td><td>${fmtInt(r.fatal)}</td><td>${r.p.toFixed(2)}%</td><td>${r.lo.toFixed(1)}–${r.hi.toFixed(1)}%</td></tr>`;
+        plain += `${r.name}\t${r.n}\t${r.k}\t${r.fatal}\t${r.p.toFixed(2)}\t${r.lo.toFixed(1)}-${r.hi.toFixed(1)}\n`;
+      });
+    });
+    $('tbl').innerHTML = h + '</tbody></table>';
+    $('tbl').querySelectorAll('th button').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.k;
+      if (sortState.key === k) sortState.dir = -sortState.dir; else { sortState.key = k; sortState.dir = k === 'name' ? 1 : -1; }
+      draw(); const nb = $('tbl').querySelector(`th button[data-k="${k}"]`); if (nb) nb.focus();
+    }));
+    $('copyTbl').onclick = async () => { try { await navigator.clipboard.writeText(plain); toast('Table copied'); } catch { window.prompt('Copy this text:', plain); } };
+  };
+  draw();
 }
 function downloadCSV() {
   const blob = new Blob([toCSV()], { type: 'text/csv;charset=utf-8' });
@@ -104,7 +147,7 @@ function motion() {
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
 }
 
-fillNumbers(); buildCharts(); buildTable(); initCompare({ toast });
+fillNumbers(); buildCharts(); buildAdj(); buildTable(); initCompare({ toast }); initTheme(toast); addToolbars(toast); initDrawer();
 $('dlCsv').onclick = downloadCSV; $('dlCsv2').onclick = downloadCSV;
 $('print').onclick = () => { document.querySelectorAll('details.table-wrap').forEach((d) => (d.open = true)); print(); };
 motion();

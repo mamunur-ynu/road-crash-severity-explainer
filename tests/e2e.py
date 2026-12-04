@@ -29,7 +29,7 @@ with sync_playwright() as p:
             ok('KPI serious',pg.inner_text('#kS')=='22.5%'); ok('KPI fatal',pg.inner_text('#kF')=='1.5%')
             ok('finding1',pg.inner_text('#f1big')=='+0.55 pts',pg.inner_text('#f1sub'))
             ok('finding2',pg.inner_text('#f2big')=='+3.24 pts',pg.inner_text('#f2sub'))
-            ok('charts rendered (c1,c2,5 small,1 cmp)',pg.locator('.chart svg').count()==8,pg.locator('.chart svg').count())
+            ok('charts rendered (c1,c2,5 small,adj,1 cmp)',pg.locator('.chart svg').count()==9,pg.locator('.chart svg').count())
             ok('all points drawn class',pg.evaluate("[...document.querySelectorAll('.chart')].every(c=>c.classList.contains('drawn'))"))
             ok('small-sample flagged (flood)',pg.locator('#c1 .pt[aria-label*="Small sample"]').count()>=1)
             # keyboard
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     # opened straight from disk (file://) must work too
     ctx=b.new_context(viewport={'width':1200,'height':900}); pg=ctx.new_page()
     pg.goto('file:///home/claude/redesign/index.html'); pg.wait_for_selector('html[data-ready]',timeout=5000)
-    ok('works from file:// (double-click)',pg.inner_text('#kN')=='104,258' and pg.locator('.chart svg').count()==8)
+    ok('works from file:// (double-click)',pg.inner_text('#kN')=='104,258' and pg.locator('.chart svg').count()==9)
     pg.goto(BASE+'index.html'); pg.wait_for_selector('html[data-ready]')
     ok('URL stays clean on load',pg.url==BASE+'index.html',pg.url)
     ctx.close()

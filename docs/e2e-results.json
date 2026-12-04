@@ -50,9 +50,9 @@
   "info": "95% interval +2.52 to +3.95 pp \u00b7 p < 0.001"
  },
  {
-  "test": "charts rendered (c1,c2,5 small,1 cmp)",
+  "test": "charts rendered (c1,c2,5 small,adj,1 cmp)",
   "pass": true,
-  "info": "8"
+  "info": "9"
  },
  {
   "test": "all points drawn class",
