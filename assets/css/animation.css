@@ -1,0 +1,23 @@
+/* Motion is opt-in: nothing is hidden unless JS ran AND the user has not asked for reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+  .js .reveal{opacity:0;transform:translateY(18px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+  .js .reveal.in{opacity:1;transform:none}
+  .hero-anim{animation:rise .8s var(--ease) both;animation-delay:calc(var(--i,0)*110ms)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  /* animated SVG road: drawn once */
+  .road-art .dash{stroke-dasharray:14 16;animation:dashmove 3.2s linear 1 both}
+  @keyframes dashmove{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+  .road-art .car{animation:drive 2.6s var(--ease) .3s both}
+  @keyframes drive{from{transform:translateY(120px);opacity:0}to{transform:none;opacity:1}}
+  .road-art .sheen{animation:sheen 1.8s ease-out .8s both}
+  @keyframes sheen{from{opacity:0}to{opacity:.55}}
+  /* chart points: fade/slide in, whiskers grow */
+  .js .chart .pt{opacity:0;transform:translateX(-8px);transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:calc(var(--i,0)*70ms)}
+  .js .chart .wh{transform-box:fill-box;transform-origin:center;transform:scaleX(.15);transition:transform .7s var(--ease);transition-delay:calc(var(--i,0)*70ms + 120ms)}
+  .js .chart.drawn .pt{opacity:1;transform:none}
+  .js .chart.drawn .wh{transform:none}
+  .flash{animation:flash .45s var(--ease)}
+  @keyframes flash{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .nav a.link{transition:color .2s,background .2s}
+}
+@media (prefers-reduced-motion:reduce){.card:hover{transform:none}.btn:hover{transform:none}}

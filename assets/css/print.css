@@ -1,0 +1,13 @@
+@media print{
+  :root{--bg:#fff}
+  body{font-size:11pt}
+  .nav,.progress,.cta,.actions,.table-actions,.toast,.skip,.seg,.controls .field,.hero-art,.tip{display:none!important}
+  section{padding-top:18pt;break-inside:avoid-page}
+  .card,.chart-card,.cmp{box-shadow:none!important;break-inside:avoid}
+  details.table-wrap>*{display:block!important}
+  details.table-wrap summary::after{content:""}
+  .reveal,.chart .pt,.chart .wh{opacity:1!important;transform:none!important}
+  footer.site{background:#fff;color:#000;border-top:1px solid #000}footer.site a,footer.site h3{color:#000}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;color:#444}
+  .hero{background:#fff}
+}

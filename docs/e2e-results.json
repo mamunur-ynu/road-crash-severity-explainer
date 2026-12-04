@@ -1,0 +1,182 @@
+[
+ {
+  "test": "no horizontal overflow @320",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "test": "no horizontal overflow @375",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "test": "no horizontal overflow @768",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "test": "no horizontal overflow @1024",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "test": "no horizontal overflow @1440",
+  "pass": true,
+  "info": "0"
+ },
+ {
+  "test": "KPI total shown",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "KPI serious",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "KPI fatal",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "finding1",
+  "pass": true,
+  "info": "95% interval \u22120.04 to +1.14 pp \u00b7 p = 0.066"
+ },
+ {
+  "test": "finding2",
+  "pass": true,
+  "info": "95% interval +2.52 to +3.95 pp \u00b7 p < 0.001"
+ },
+ {
+  "test": "charts rendered (c1,c2,5 small,1 cmp)",
+  "pass": true,
+  "info": "8"
+ },
+ {
+  "test": "all points drawn class",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "small-sample flagged (flood)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "arrow key moves focus",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "tooltip shows on focus",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "End key",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "tooltip on hover",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "compare default surface",
+  "pass": true,
+  "info": "No clear difference: the gap could be chance."
+ },
+ {
+  "test": "compare road clear",
+  "pass": true,
+  "info": "Clear difference: Single carriageway has the higher serious share."
+ },
+ {
+  "test": "shows +3.24 and p<0.001",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "url updated",
+  "pass": true,
+  "info": "http://localhost:8765/index.html?dim=road&a=Roundabout&b=Slip+road#compare"
+ },
+ {
+  "test": "swap",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "reset",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "csv header+13 rows",
+  "pass": true,
+  "info": "14"
+ },
+ {
+  "test": "csv has unknowns",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "csv sums",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "table opens",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "nav active set",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "progress bar moves",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "share URL restores state",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "bad URL falls back",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "works from file:// (double-click)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "URL stays clean on load",
+  "pass": true,
+  "info": "http://localhost:8765/index.html"
+ },
+ {
+  "test": "reduced motion: content visible without scroll reveal",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "reduced motion: no animation on road",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "test": "no console errors/warnings",
+  "pass": true,
+  "info": "[]"
+ }
+]

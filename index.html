@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
+<title>Road Crash Severity Explainer: how often is a crash serious? Great Britain 2023</title>
+<meta name="description" content="An interactive explainer of 104,258 police-reported injury crashes in Great Britain in 2023: how the share of serious crashes differs by road surface and road type, with 95% intervals. Student prototype, not an official statistic.">
+<meta name="theme-color" content="#16324F">
+<link rel="canonical" href="https://mamunur-ynu.github.io/road-crash-severity-explainer/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="When a road crash happens, how often is it serious?">
+<meta property="og:description" content="Interactive explainer of Great Britain 2023 STATS19 crashes by road surface and road type, with honest uncertainty. Student prototype.">
+<meta property="og:url" content="https://mamunur-ynu.github.io/road-crash-severity-explainer/">
+<meta property="og:image" content="https://mamunur-ynu.github.io/road-crash-severity-explainer/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316324F'/%3E%3Cpath d='M16 3v26' stroke='%23fff' stroke-width='3' stroke-dasharray='5 4'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/SourceSans3-var-latin.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css?v=20261204a">
+<link rel="stylesheet" href="assets/css/base.css?v=20261204a">
+<link rel="stylesheet" href="assets/css/layout.css?v=20261204a">
+<link rel="stylesheet" href="assets/css/components.css?v=20261204a">
+<link rel="stylesheet" href="assets/css/animation.css?v=20261204a">
+<link rel="stylesheet" href="assets/css/print.css?v=20261204a" media="print">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Road Crash Severity</a>
+    <ul>
+      <li><a class="link" href="#overview">Overview</a></li>
+      <li><a class="link" href="#numbers">Numbers</a></li>
+      <li><a class="link" href="#findings">Findings</a></li>
+      <li><a class="link" href="#surface">Surface</a></li>
+      <li><a class="link" href="#road">Road type</a></li>
+      <li><a class="link" href="#within">Wet vs dry</a></li>
+      <li><a class="link" href="#adjusted">Adjusted</a></li>
+      <li><a class="link" href="#compare">Compare</a></li>
+      <li><a class="link" href="#limits">Limits</a></li>
+      <li><a class="link" href="#method">Method &amp; data</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow hero-anim" style="--i:0">Road safety explainer · Great Britain · 2023</div>
+      <h1 class="hero-anim" style="--i:1">When a road crash happens, how often is it serious?</h1>
+      <p class="lede hero-anim" style="--i:2">We looked at all <b class="tnum">104,258</b> police-reported injury crashes in Great Britain in 2023 and asked two simple questions: does a <b>wet road</b> make a crash more serious, and does the <b>type of road</b> matter?</p>
+      <div class="cta hero-anim" style="--i:3">
+        <a class="btn" href="#findings">See the findings</a>
+        <a class="btn ghost" href="#compare">Compare two groups</a>
+      </div>
+    </div>
+    <div class="hero-art hero-anim" style="--i:2" aria-hidden="true">
+      <svg class="road-art" viewBox="0 0 400 320" focusable="false">
+        <rect width="400" height="320" fill="#16324F"/>
+        <polygon points="178,0 222,0 372,320 28,320" fill="#0E2438"/>
+        <line x1="178" y1="0" x2="28" y2="320" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+        <line x1="222" y1="0" x2="372" y2="320" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+        <line class="dash" x1="200" y1="0" x2="200" y2="320" stroke="#F5C27A" stroke-width="5" stroke-dasharray="14 16"/>
+        <ellipse class="sheen" cx="200" cy="250" rx="120" ry="26" fill="#0F766E" opacity=".55"/>
+        <g class="car"><rect x="184" y="196" width="32" height="58" rx="9" fill="#A64B00"/><rect x="189" y="204" width="22" height="14" rx="4" fill="#F5C27A"/><circle cx="191" cy="250" r="3.2" fill="#fff"/><circle cx="209" cy="250" r="3.2" fill="#fff"/></g>
+        <g fill="#fff" fill-opacity=".14"><circle cx="70" cy="60" r="2"/><circle cx="330" cy="40" r="2"/><circle cx="310" cy="120" r="1.6"/><circle cx="90" cy="130" r="1.6"/></g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+
+<section id="overview" aria-labelledby="h-overview">
+  <div class="sec-head reveal"><div class="eyebrow">Research overview</div><h2 id="h-overview">What we studied</h2>
+    <p>Every row in the official road safety data is one injury crash reported to the police. We counted how many were <i>serious</i> in each road surface and road type, and measured how sure we can be about each share.</p></div>
+  <ul class="facts">
+    <li class="reveal" style="--i:0"><div class="k">Source</div><div class="v">UK Department for Transport, STATS19 collisions 2023</div></li>
+    <li class="reveal" style="--i:1"><div class="k">Licence</div><div class="v">Open Government Licence v3.0</div></li>
+    <li class="reveal" style="--i:2"><div class="k">Retrieved</div><div class="v">27 November 2026</div></li>
+    <li class="reveal" style="--i:3"><div class="k">Coverage</div><div class="v">Great Britain only, calendar year 2023</div></li>
+    <li class="reveal" style="--i:4"><div class="k">Unit</div><div class="v">One police-reported injury crash per row</div></li>
+    <li class="reveal" style="--i:5"><div class="k">Counting</div><div class="v">Apache Spark, checked independently</div></li>
+  </ul>
+</section>
+
+<section id="numbers" aria-labelledby="h-numbers">
+  <div class="sec-head reveal"><div class="eyebrow">The numbers</div><h2 id="h-numbers">The whole year at a glance</h2></div>
+  <div class="grid-3">
+    <div class="card kpi reveal" style="--i:0"><div class="big" id="kN">104,258</div><div class="lab">police-reported injury crashes in Great Britain, 2023</div></div>
+    <div class="card kpi reveal" style="--i:1"><div class="big" id="kS">22.5%</div><div class="lab">were “serious” (injured, not killed, but serious)</div><div class="sub" id="kSsub"></div></div>
+    <div class="card kpi reveal" style="--i:2"><div class="big" id="kF">1.5%</div><div class="lab">were fatal</div><div class="sub" id="kFsub"></div></div>
+  </div>
+  <div class="callout reveal"><p><b>Read this first.</b> These numbers answer “<i>when a crash has already happened, how often is it serious?</i>” They do <b>not</b> say how likely a crash is, how dangerous a journey is, or what causes serious injury. Wet roads may cause more crashes without making each crash more serious, and we have no traffic counts to check that.</p></div>
+</section>
+
+<section id="findings" aria-labelledby="h-findings">
+  <div class="sec-head reveal"><div class="eyebrow">Important findings</div><h2 id="h-findings">Two questions, two different answers</h2></div>
+  <div class="grid-2">
+    <article class="card kpi finding reveal" style="--i:0"><span class="tag no">No clear difference</span><div class="big" id="f1big">+0.55 pts</div><div class="lab" id="f1txt"></div><div class="sub" id="f1sub"></div></article>
+    <article class="card kpi finding warm reveal" style="--i:1"><span class="tag yes">Clear difference</span><div class="big" id="f2big">+3.24 pts</div><div class="lab" id="f2txt"></div><div class="sub" id="f2sub"></div></article>
+  </div>
+  <p class="note reveal" style="margin-top:var(--s-4)">“pts” = percentage points. Differences are second group minus first. These are associations in one year of data, not causes.</p>
+</section>
+
+<section id="surface" aria-labelledby="h-surface">
+  <div class="sec-head reveal"><div class="eyebrow">Road surface</div><h2 id="h-surface">Does the road surface matter?</h2>
+    <p>Each dot is the share of crashes on that surface that were serious. The line is the 95% range of uncertainty: the shorter it is, the more crashes stand behind the number. The dashed line is the overall share.</p></div>
+  <div class="chart-card reveal">
+    <h3 class="chart-title">Serious share of crashes by road surface</h3>
+    <p class="chart-sub">Sorted by number of crashes. Axis runs from 10% to 40% on every chart on this page.</p>
+    <div id="c1"></div>
+    <ul class="legend" aria-label="Chart key"><li><span class="sw"></span>Share of crashes that were serious</li><li><span class="sw ci"></span>95% Wilson interval</li><li><span class="sw line"></span>All crashes</li><li><span class="sw small"></span>Fewer than 500 crashes</li></ul>
+    <p class="excluded" id="exS"></p>
+  </div>
+  <p class="note reveal" style="margin-top:var(--s-3)">Dry and wet or damp roads hold <span id="surfPct">96%</span> of crashes, so their ranges are narrow and they overlap. Flooded and snowy roads look higher, but each has only a few hundred crashes, so the ranges are wide. <a href="#method">See the data table.</a></p>
+</section>
+
+<section id="road" aria-labelledby="h-road">
+  <div class="sec-head reveal"><div class="eyebrow">Road type</div><h2 id="h-road">Does the road type matter?</h2></div>
+  <div class="chart-card reveal">
+    <h3 class="chart-title">Serious share of crashes by road type</h3>
+    <p class="chart-sub">Same axis and key as the surface chart.</p>
+    <div id="c2"></div>
+    <p class="excluded" id="exR"></p>
+  </div>
+  <p class="note reveal" style="margin-top:var(--s-3)">Single carriageways, where most crashes happen, have a higher serious share than dual carriageways. The ranges do not overlap. The adjusted analysis below adds speed limit and other factors, and the gap remains.</p>
+</section>
+
+<section id="within" aria-labelledby="h-within">
+  <div class="sec-head reveal"><div class="eyebrow">Wet versus dry, within road types</div><h2 id="h-within">Could road type explain the wet–dry result?</h2>
+    <p>We split by road type and compared wet with dry inside each type. Wet is slightly higher in every type, but the gaps are small on big road types, and none is clearly more than chance.</p></div>
+  <div class="grid-2 small-multiples" id="small"></div>
+</section>
+
+<section id="adjusted" aria-labelledby="h-adjusted">
+  <div class="sec-head reveal"><div class="eyebrow">Extension: adjusted analysis</div><h2 id="h-adjusted">What changes when we adjust for other factors?</h2>
+    <p>Wet roads and road types differ in speed limit, lighting and urban or rural setting. We fitted a logistic regression (Apache Spark MLlib) on the 98,070 crashes with complete information, adding these factors step by step. Results are odds ratios: 1 means no difference, below 1 means lower odds of a serious injury.</p></div>
+  <figure class="chart-card reveal">
+    <img src="assets/forest_odds_ratios.png?v=20261204a" alt="Forest plot of odds ratios with 95% intervals. Wet versus dry moves from 1.03 to 0.96 as factors are added. Dual versus single carriageway stays near 0.81." width="2870" height="1908" style="width:100%;height:auto" loading="lazy">
+    <figcaption class="chart-sub">Left: two key comparisons as more factors are added. Right: every factor in the full model. Open grey points have intervals that include 1.</figcaption>
+  </figure>
+  <p class="note reveal" style="margin-top:var(--s-3)">Wet versus dry: the odds ratio is 1.03 with surface alone (not clearly different) and 0.957 after adjusting (p = 0.014), a small shift that is not robust to correcting for several comparisons. Dual versus single carriageway stays clear: 0.81, so single carriageways have about 1.24 times the odds of a serious outcome. These factors explain very little overall (McFadden R&sup2; 0.009), and the results are associations, not causes.</p>
+</section>
+
+<section id="compare" aria-labelledby="h-compare">
+  <div class="sec-head reveal"><div class="eyebrow">Interactive comparison</div><h2 id="h-compare">Compare any two groups yourself</h2></div>
+  <div class="cmp reveal">
+    <div class="controls">
+      <div class="field"><span id="lblDim">Compare by</span><span class="seg" role="group" aria-labelledby="lblDim"><button id="bS" aria-pressed="true">Road surface</button><button id="bR" aria-pressed="false">Road type</button></span></div>
+      <label class="field">Group A<select id="selA"></select></label>
+      <label class="field">Group B<select id="selB"></select></label>
+    </div>
+    <div id="cmpOut" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn ghost" id="swap" type="button">Swap A and B</button>
+      <button class="btn ghost" id="reset" type="button">Reset</button>
+      <button class="btn ghost" id="copyLink" type="button">Copy link to this comparison</button>
+      <button class="btn ghost" id="copyRes" type="button">Copy result</button>
+    </div>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+  <div class="sec-head reveal"><div class="eyebrow">Research limitations</div><h2 id="h-limits">What this cannot tell you</h2></div>
+  <ul class="limits">
+    <li class="reveal" style="--i:0"><h3>Risk</h3><p>We count only crashes that were reported. Without how much traffic uses each road or surface, we cannot say where a crash is more likely.</p></li>
+    <li class="reveal" style="--i:1"><h3>Cause</h3><p>Speed limits, traffic, weather and driver behaviour differ between road types. These are associations, not causes.</p></li>
+    <li class="reveal" style="--i:2"><h3>Severity recording</h3><p>Police forces have changed how they record “serious”. We use the unadjusted 2023 values, so do not compare forces or years using these shares.</p></li>
+    <li class="reveal" style="--i:3"><h3>Missing information</h3><p>2.6% of crashes have an unknown road surface and 3.0% an unknown road type. They are in the totals but not interpreted.</p></li>
+  </ul>
+</section>
+
+<section id="method" aria-labelledby="h-method">
+  <div class="sec-head reveal"><div class="eyebrow">Data and methodology</div><h2 id="h-method">How the numbers were made</h2></div>
+  <div class="method reveal">
+    <p><b>Source.</b> UK Department for Transport, road safety open data, collisions 2023 (STATS19), Open Government Licence v3.0, retrieved 27 November 2026.</p>
+    <p><b>Counting.</b> Counts were made with Apache Spark and every group was recomputed independently from the raw file.</p>
+    <p><b>Uncertainty.</b> Ranges are 95% Wilson intervals. Differences use a two-proportion z-test with a pooled standard error; the interval for a difference uses the unpooled one.</p>
+    <p><b>Small samples.</b> Groups with fewer than 500 crashes are marked with a hollow dot and a warning.</p>
+  </div>
+  <details class="table-wrap" id="data">
+    <summary>Show all numbers as a table</summary>
+    <div class="table-scroll" id="tbl"></div>
+    <div class="table-actions">
+      <button class="btn ghost" id="copyTbl" type="button">Copy table as text</button>
+      <button class="btn ghost" id="dlCsv" type="button">Download summary CSV</button>
+    </div>
+  </details>
+  <div class="cta reveal"><button class="btn" id="dlCsv2" type="button">Download aggregated summary (CSV)</button><button class="btn ghost" id="print" type="button">Print this report</button></div>
+</section>
+
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap foot-grid">
+    <div><h3>Credits</h3><p>Built by Group 10, Big Data Analytics &amp; Application, Yunnan University (MD Mamunur Rashid Mamun and Ullah Sami).</p></div>
+    <div><h3>Data attribution</h3><p>Contains public sector information from the UK Department for Transport, licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. <a href="https://www.gov.uk/government/collections/road-accidents-and-safety-statistics">Road safety statistics</a>.</p></div>
+    <div><h3>Please note</h3><p>This is a student prototype for a university course, not an official statistic. It uses one year of past data and is not real-time crash information. Last updated 2 December 2026.</p></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:1rem;max-width:60ch;margin:auto">This explainer draws its charts with JavaScript. Key results: 104,258 injury crashes, 22.5% serious; wet vs dry +0.55 percentage points (no clear difference); single vs dual carriageway +3.24 percentage points (clear difference).</p></noscript>
+<script defer src="assets/app.bundle.js?v=20261204a"></script>
+</body>
+</html>
