@@ -1,0 +1,547 @@
+[
+ {
+  "test": "sidebar links = the 11 real sections, in page order",
+  "pass": true,
+  "detail": "['overview', 'numbers', 'findings', 'surface', 'road', 'joint', 'within', 'adjusted', 'compare', 'limits', 'method']"
+ },
+ {
+  "test": "every sidebar link targets an existing section",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "no duplicate navigation (one sidebar nav, no old top nav)",
+  "pass": true,
+  "detail": "1"
+ },
+ {
+  "test": "sidebar visible on desktop, top bar hidden",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "content starts to the right of the sidebar",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "skip link target exists",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "sidebar link groups are labelled lists",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "active-page indicator follows scroll (adjusted)",
+  "pass": true,
+  "detail": "['#adjusted']"
+ },
+ {
+  "test": "sidebar link jumps to its section",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "collapse: sidebar narrows to icon rail",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "collapse: aria-expanded=false and label flips",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "collapse: content reflows (no overlap with charts)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "collapse: icon-only links keep an accessible name",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "collapsed: no horizontal overflow",
+  "pass": true,
+  "detail": "0"
+ },
+ {
+  "test": "collapse state is remembered",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "expand again",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "keyboard: skip link then sidebar brand/links reachable",
+  "pass": true,
+  "detail": "<a class=\"brand\" href=\"#top\"><span class=\"brand-mark\" aria-h"
+ },
+ {
+  "test": "focus ring visible on sidebar link",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "theme toggles from sidebar",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "heatmap has 7x6=42 cells",
+  "pass": true,
+  "detail": "42"
+ },
+ {
+  "test": "heatmap marks unstable cells with a dagger",
+  "pass": true,
+  "detail": "29"
+ },
+ {
+  "test": "Dry x single carriageway cell = 24.4% of 53,323",
+  "pass": true,
+  "detail": "Dry, Single carriageway: 24.4% of 53,323 crashes were serious, 95% interval 24.0 to 24.7 percent"
+ },
+ {
+  "test": "Wet x dual carriageway cell = 21.4% of 4,392",
+  "pass": true,
+  "detail": "Wet or damp, Dual carriageway: 21.4% of 4,392 crashes were serious, 95% interval 20.2 to 22.6 percent"
+ },
+ {
+  "test": "arrow keys move between cells",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "tooltip shows share, counts and interval",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "supporting table lists every non-empty cell",
+  "pass": true,
+  "detail": "41"
+ },
+ {
+  "test": "how-to-read note states counts from data",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "heatmap PNG export is a real image",
+  "pass": true,
+  "detail": "281046"
+ },
+ {
+  "test": "heatmap SVG export is self-contained",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "heatmap re-renders in dark theme",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "no console errors/warnings",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "test": "320px: top bar visible, sidebar hidden",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: closed drawer links not focusable (inert)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: drawer opens, overlay shown, aria-expanded",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: focus moves into the drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: background scroll locked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: page content inert while open",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: drawer fits viewport",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: Tab stays trapped inside drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: Escape closes drawer and returns focus to menu button",
+  "pass": true,
+  "detail": "menuBtn"
+ },
+ {
+  "test": "320px: overlay click closes drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: close button closes drawer, focus back on menu button",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: choosing a link closes the drawer and scrolls to the section",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "320px: no console errors",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "test": "390px: top bar visible, sidebar hidden",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: closed drawer links not focusable (inert)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: drawer opens, overlay shown, aria-expanded",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: focus moves into the drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: background scroll locked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: page content inert while open",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: drawer fits viewport",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: Tab stays trapped inside drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: Escape closes drawer and returns focus to menu button",
+  "pass": true,
+  "detail": "menuBtn"
+ },
+ {
+  "test": "390px: overlay click closes drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: close button closes drawer, focus back on menu button",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: choosing a link closes the drawer and scrolls to the section",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "390px: no console errors",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "test": "768px: top bar visible, sidebar hidden",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: closed drawer links not focusable (inert)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: drawer opens, overlay shown, aria-expanded",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: focus moves into the drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: background scroll locked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: page content inert while open",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: drawer fits viewport",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: Tab stays trapped inside drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: Escape closes drawer and returns focus to menu button",
+  "pass": true,
+  "detail": "menuBtn"
+ },
+ {
+  "test": "768px: overlay click closes drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: close button closes drawer, focus back on menu button",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: choosing a link closes the drawer and scrolls to the section",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "768px: no console errors",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "test": "1099px: top bar visible, sidebar hidden",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: closed drawer links not focusable (inert)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: drawer opens, overlay shown, aria-expanded",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: focus moves into the drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: background scroll locked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: page content inert while open",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: drawer fits viewport",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: Tab stays trapped inside drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: Escape closes drawer and returns focus to menu button",
+  "pass": true,
+  "detail": "menuBtn"
+ },
+ {
+  "test": "1099px: overlay click closes drawer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: close button closes drawer, focus back on menu button",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: choosing a link closes the drawer and scrolls to the section",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "1099px: no console errors",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "test": "no horizontal overflow 320px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 320px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 360px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 360px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 390px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 390px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 414px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 414px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 768px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 768px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 834px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 834px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 900px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 900px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1024px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1024px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1099px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1099px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1100px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1100px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1280px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1280px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1536px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1536px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1920px light",
+  "pass": true,
+  "detail": "over=0 []"
+ },
+ {
+  "test": "no horizontal overflow 1920px dark",
+  "pass": true,
+  "detail": "over=0 []"
+ }
+]

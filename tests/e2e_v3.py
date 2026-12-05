@@ -36,7 +36,7 @@ with sync_playwright() as p:
     ok('fullscreen toggles on',btn.get_attribute('aria-pressed')=='true')
     btn.click(); pg.wait_for_timeout(300); ok('fullscreen toggles off',btn.get_attribute('aria-pressed')=='false')
     # drawer
-    pg.click('nav [data-open-drawer]'); ok('drawer opens',pg.evaluate("document.getElementById('drawer').open"))
+    pg.click('.sidebar [data-open-drawer]'); ok('drawer opens',pg.evaluate("document.getElementById('drawer').open"))
     pg.keyboard.press('Escape'); ok('drawer closes with Escape',not pg.evaluate("document.getElementById('drawer').open"))
     # sortable table
     pg.evaluate("document.getElementById('data').open=true")
@@ -53,7 +53,7 @@ with sync_playwright() as p:
             c=b.new_context(viewport={'width':w,'height':900},color_scheme=theme); q=c.new_page(); q.goto(BASE+'index.html'); q.wait_for_selector('html[data-ready]')
             q.evaluate("document.querySelectorAll('.reveal,.chart').forEach(n=>n.classList.add('in','drawn'))"); q.wait_for_timeout(350)
             over=q.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
-            wide=q.evaluate("[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-scroll')&&!e.closest('.nav ul')).length")
+            wide=q.evaluate("[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-scroll')&&!e.closest('.sidebar')).length")
             ok(f'no horizontal overflow {w}px {theme}',over<=0 and wide==0,f'over={over} wide={wide}')
             if theme=='light' and w in (375,1440): q.screenshot(path=str(out/f'after-{w}.png'),full_page=True)
             if theme=='dark' and w in (375,1440): q.screenshot(path=str(out/f'after-dark-{w}.png'),full_page=True)

@@ -1,7 +1,7 @@
 @media print{
   :root,:root[data-theme=dark]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#17212B;--ink-2:#333;--navy:#16324F;--teal:#0F766E;--amber:#A64B00;--line:#bbb;--line-2:#ddd;--teal-wash:#fff;--amber-wash:#fff;--navy-wash:#fff;--on-navy:#fff;--tag-yes:#0b5a54;--tag-no:#8a3f00;--hero-top:#fff;--foot-bg:#fff;--foot-link:#000;--foot-ink:#000;--nav-bg:#fff}
   body{font-size:11pt}
-  .nav,.progress,.cta,.actions,.table-actions,.toast,.skip,.seg,.controls .field,.hero-art,.tip{display:none!important}
+  .nav,.sidebar,.topbar,.sb-overlay,.progress,.cta,.actions,.table-actions,.toast,.skip,.seg,.controls .field,.hero-art,.tip{display:none!important}
   section{padding-top:18pt;break-inside:avoid-page}
   .card,.chart-card,.cmp{box-shadow:none!important;break-inside:avoid}
   details.table-wrap>*{display:block!important}

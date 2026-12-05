@@ -1,6 +1,8 @@
-# v3 (branch `redesign-v3`, not deployed)
+# v3 (released: merged by pull request #1, merge commit `8649c69`)
 
-Baseline: git tag `baseline-2026-12-04` (the site as live on 4 Dec 2026). Nothing here has been pushed to GitHub.
+> Status note (5 Dec 2026): this file was written while v3 was still a branch. v3 has since been merged and is live. The text below is kept as the record of what v3 changed; statements about the branch and the baseline tag describe the author's private working copy, not this public repository.
+
+Baseline: git tag `baseline-2026-12-04` (the site as live on 4 Dec 2026). When this was written nothing had been pushed to GitHub; v3 was later published through pull request #1.
 
 ## Preserved (unchanged data and statistics)
 Hero, overview, KPI cards, key findings, road-surface and road-type dot-and-whisker charts (95% Wilson, overall line, small-sample flag at n < 500), five wet-vs-dry small multiples, interactive comparison lab (surface/road type, Group A/B, swap, reset, difference, 95% CI, p-value, plain-language verdict, share URL, copy result), limitations, methodology, 13-row data table (unknowns kept), copy table, CSV, print, reading progress, keyboard navigation, reduced motion, file:// support.
@@ -20,4 +22,4 @@ Hero, overview, KPI cards, key findings, road-surface and road-type dot-and-whis
 - Reference list is limited to sources that were opened (DfT page, OGL, Spark MLlib with a verified link (the 3.5.1 docs page was opened and contains the Generalized linear regression section; the 3.5.3 page could not be fetched)).
 
 ## Tests
-`npm test` (stats and adjusted data, 12 tests), `python3 tools/check_numbers.py` (24 number checks), `python3 tests/e2e.py` (original 36 browser checks), `python3 tests/e2e_v3.py` (theme, forest, tools, drawer, sort, overflow at 320/375/768/1024/1440/1920 px in light and dark). Screenshots in `docs/screens/`.
+`npm test` (stats and adjusted data, 12 tests), `python3 tools/check_numbers.py` (24 number checks in the full working copy; 23 PASS and 1 SKIP in this public repository, because the baseline tag is not included), `python3 tests/e2e.py` (original 36 browser checks), `python3 tests/e2e_v3.py` (theme, forest, tools, drawer, sort, overflow at 320/375/768/1024/1440/1920 px in light and dark). Screenshots were generated into `docs/screens/`, which is git-ignored and not part of the repository.
