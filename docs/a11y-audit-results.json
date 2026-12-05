@@ -1,0 +1,121 @@
+{
+ "contrast_light": [],
+ "contrast_dark": [],
+ "structure": {
+  "lang": "en",
+  "title": "Road Crash Severity Explainer: how often is a crash serious? Great Britain 2023",
+  "viewport": true,
+  "h1": 1,
+  "headingSkips": [],
+  "landmarks": {
+   "nav": 1,
+   "main": 1,
+   "footer": 1,
+   "header": 2
+  },
+  "imgNoAlt": 0,
+  "unnamedButtons": [],
+  "unlabeledFields": [],
+  "svgNoName": 0,
+  "svgs": 10,
+  "dialogLabel": "drawerT",
+  "skipLink": true,
+  "dupIds": [],
+  "ariaRefsBroken": [],
+  "liveRegions": 2
+ },
+ "targets": {
+  "under24": [
+   "A. 101x18",
+   "A. 113x18"
+  ],
+  "under36": [
+   "g.[object SVGAnimatedString] 918x30 Wet or damp (vs Dry)",
+   "BUTTON. 45x32 Group",
+   "BUTTON. 56x32 Crashes",
+   "BUTTON. 54x32 Serious",
+   "BUTTON. 37x32 Fatal",
+   "BUTTON. 93x32 Serious share",
+   "BUTTON. 87x32 95% interval",
+   "A. 220x24 Open Government Lice",
+   "A. 148x24 Road safety statisti"
+  ]
+ },
+ "keyboard": {
+  "tab_stops": 79,
+  "no_visible_focus": [],
+  "invisible_focus": [],
+  "shift_tab_ok": true,
+  "skip_link": "skip|#main",
+  "skip_target_ok": true,
+  "dialog_focus_never_reaches_page_behind": true
+ },
+ "links": {
+  "brokenAnchors": [],
+  "external": [
+   "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "https://www.gov.uk/government/collections/road-accidents-and-safety-statistics",
+   "https://www.gov.uk/government/collections/road-accidents-and-safety-statistics",
+   "https://spark.apache.org/docs/3.5.1/ml-classification-regression.html"
+  ]
+ },
+ "assets": {
+  "requests": 9,
+  "bad_responses": [],
+  "console": [],
+  "total_bytes": 140619,
+  "by_file": [
+   [
+    "assets/css/base.css?v=20261205b",
+    200,
+    1698
+   ],
+   [
+    "assets/css/tokens.css?v=20261205b",
+    200,
+    2085
+   ],
+   [
+    "assets/css/animation.css?v=20261205b",
+    200,
+    1738
+   ],
+   [
+    "assets/css/components.css?v=20261205b",
+    200,
+    11417
+   ],
+   [
+    "index.html",
+    200,
+    28126
+   ],
+   [
+    "assets/css/layout.css?v=20261205b",
+    200,
+    5046
+   ],
+   [
+    "assets/fonts/SourceSans3-var-latin.woff",
+    200,
+    26636
+   ],
+   [
+    "assets/css/print.css?v=20261205b",
+    200,
+    1049
+   ],
+   [
+    "assets/app.bundle.js?v=20261205b",
+    200,
+    62824
+   ]
+  ]
+ },
+ "reduced_motion": {
+  "runningAnimations": [],
+  "n": 0,
+  "longTransitions": 5,
+  "revealStillHidden": 0
+ }
+}
