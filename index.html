@@ -16,12 +16,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316324F'/%3E%3Cpath d='M16 3v26' stroke='%23fff' stroke-width='3' stroke-dasharray='5 4'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/SourceSans3-var-latin.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=20261204a">
-<link rel="stylesheet" href="assets/css/base.css?v=20261204a">
-<link rel="stylesheet" href="assets/css/layout.css?v=20261204a">
-<link rel="stylesheet" href="assets/css/components.css?v=20261204a">
-<link rel="stylesheet" href="assets/css/animation.css?v=20261204a">
-<link rel="stylesheet" href="assets/css/print.css?v=20261204a" media="print">
+<script>try{var t=localStorage.getItem("rcs-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="assets/css/tokens.css?v=20261205b">
+<link rel="stylesheet" href="assets/css/base.css?v=20261205b">
+<link rel="stylesheet" href="assets/css/layout.css?v=20261205b">
+<link rel="stylesheet" href="assets/css/components.css?v=20261205b">
+<link rel="stylesheet" href="assets/css/animation.css?v=20261205b">
+<link rel="stylesheet" href="assets/css/print.css?v=20261205b" media="print">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,6 +43,8 @@
       <li><a class="link" href="#limits">Limits</a></li>
       <li><a class="link" href="#method">Method &amp; data</a></li>
     </ul>
+    <button class="nav-btn" type="button" data-open-drawer aria-haspopup="dialog">Methods</button>
+    <button class="nav-btn" type="button" id="themeBtn" aria-pressed="false" aria-label="Switch to dark theme"><span>Dark</span></button>
   </div>
 </nav>
 
@@ -55,6 +58,7 @@
         <a class="btn" href="#findings">See the findings</a>
         <a class="btn ghost" href="#compare">Compare two groups</a>
       </div>
+      <p class="proto-note hero-anim" style="--i:4">A retrospective study of 2023 data, built as a student research prototype. It is not a real-time or operational road-safety system.</p>
     </div>
     <div class="hero-art hero-anim" style="--i:2" aria-hidden="true">
       <svg class="road-art" viewBox="0 0 400 320" focusable="false">
@@ -139,10 +143,18 @@
 <section id="adjusted" aria-labelledby="h-adjusted">
   <div class="sec-head reveal"><div class="eyebrow">Extension: adjusted analysis</div><h2 id="h-adjusted">What changes when we adjust for other factors?</h2>
     <p>Wet roads and road types differ in speed limit, lighting and urban or rural setting. We fitted a logistic regression (Apache Spark MLlib) on the 98,070 crashes with complete information, adding these factors step by step. Results are odds ratios: 1 means no difference, below 1 means lower odds of a serious injury.</p></div>
-  <figure class="chart-card reveal">
-    <img src="assets/forest_odds_ratios.png?v=20261204a" alt="Forest plot of odds ratios with 95% intervals. Wet versus dry moves from 1.03 to 0.96 as factors are added. Dual versus single carriageway stays near 0.81." width="2870" height="1908" style="width:100%;height:auto" loading="lazy">
-    <figcaption class="chart-sub">Left: two key comparisons as more factors are added. Right: every factor in the full model. Open grey points have intervals that include 1.</figcaption>
-  </figure>
+  <div class="chart-card reveal">
+    <div class="controls" style="margin-bottom:var(--s-3)"><div class="field"><span id="lblAdj">Model (factors included)</span><span class="seg" role="group" aria-labelledby="lblAdj" id="adjSeg"></span></div></div>
+    <h3 class="chart-title">Adjusted odds ratios of a serious injury</h3>
+    <p class="chart-sub" id="adjSub"></p>
+    <div id="cAdj"></div>
+    <ul class="legend" aria-label="Chart key"><li><span class="sw"></span>Interval excludes 1</li><li><span class="sw small"></span>Interval includes 1 (not clearly different)</li><li><span class="sw ci"></span>95% interval</li><li><span class="sw line"></span>1 = no difference</li></ul>
+    <div class="how"><h4>How to read this chart</h4><ul>
+      <li><b>Odds ratio (OR):</b> compares the odds that a crash was serious in a group with the odds in its reference group (dry, single carriageway, 30 mph, daylight, urban). It is not a risk ratio.</li>
+      <li><b>1 means no difference.</b> Below 1 means lower odds of a serious injury, above 1 means higher.</li>
+      <li><b>95% interval:</b> if it crosses 1, the data do not clearly separate that group from its reference.</li>
+    </ul></div>
+  </div>
   <p class="note reveal" style="margin-top:var(--s-3)">Wet versus dry: the odds ratio is 1.03 with surface alone (not clearly different) and 0.957 after adjusting (p = 0.014), a small shift that is not robust to correcting for several comparisons. Dual versus single carriageway stays clear: 0.81, so single carriageways have about 1.24 times the odds of a serious outcome. These factors explain very little overall (McFadden R&sup2; 0.009), and the results are associations, not causes.</p>
 </section>
 
@@ -198,13 +210,24 @@
 
 <footer class="site">
   <div class="wrap foot-grid">
-    <div><h3>Credits</h3><p>Built by Group 10, Big Data Analytics &amp; Application, Yunnan University (MD Mamunur Rashid Mamun and Ullah Sami).</p></div>
+    <div><h3>Credits</h3><p>Built by Group 10 for the course Big Data Analytics &amp; Application, Yunnan University. Published by MD Mamunur Rashid Mamun.</p></div>
     <div><h3>Data attribution</h3><p>Contains public sector information from the UK Department for Transport, licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. <a href="https://www.gov.uk/government/collections/road-accidents-and-safety-statistics">Road safety statistics</a>.</p></div>
+    <div><h3>References and sources</h3><ol class="refs"><li>UK Department for Transport, <a href="https://www.gov.uk/government/collections/road-accidents-and-safety-statistics">Road safety statistics</a> (STATS19 collisions, 2023).</li><li>Open Government Licence v3.0 (link above).</li><li>Apache Spark documentation, <a href="https://spark.apache.org/docs/3.5.1/ml-classification-regression.html">MLlib: Classification and regression, Generalized linear regression</a> (binomial family, logit link; the 3.5.1 docs page, which is the page that could be opened and checked). The analysis itself ran on Apache Spark 3.5.3.</li></ol><p><button class="btn ghost" type="button" data-open-drawer style="color:var(--foot-link);border-color:var(--foot-link);margin-top:var(--s-3)">Methods and sources</button></p></div>
     <div><h3>Please note</h3><p>This is a student prototype for a university course, not an official statistic. It uses one year of past data and is not real-time crash information. Last updated 2 December 2026.</p></div>
   </div>
 </footer>
+<dialog id="drawer" class="drawer" aria-labelledby="drawerT"><div class="inner">
+  <button class="btn ghost close" type="button" data-close>Close</button>
+  <h2 id="drawerT">Methods and sources</h2>
+  <h3>Data</h3><p>UK Department for Transport road safety open data, STATS19 collisions for Great Britain, calendar year 2023: 104,258 police-reported injury crashes (23,438 serious, 1,522 fatal). Open Government Licence v3.0. Retrieved 27 November 2026.</p>
+  <h3>Shares and intervals</h3><p>Serious share = serious crashes divided by all crashes in the group. Intervals are 95% Wilson score intervals. Groups with fewer than 500 crashes are flagged as small samples.</p>
+  <h3>Comparing two groups</h3><p>The difference in shares is shown in percentage points with a 95% interval, and a two-proportion z-test gives the p-value. Several comparisons on one page raise the chance of a false alarm, so a single p-value near 0.05 should be read with caution.</p>
+  <h3>Adjusted analysis</h3><p>Binomial logistic regression (Spark MLlib, logit link) on the 98,070 crashes with known surface, road type, speed limit, light condition and area. Results are odds ratios with Wald 95% intervals. McFadden R&sup2; is 0.009 for the full model, so these factors explain little of what makes a crash serious. A numpy re-fit agreed with Spark to about 1e-11.</p>
+  <h3>What this cannot show</h3><p>No traffic exposure, vehicle, driver or speed actually driven. All results are associations in one year of police-recorded data, not causes. Unknown and missing categories are kept in the totals and the table but not interpreted.</p>
+  <h3>Downloads</h3><p>Use the data table below the methodology for the aggregated summary CSV, or the PNG and SVG buttons on each chart.</p>
+</div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:1rem;max-width:60ch;margin:auto">This explainer draws its charts with JavaScript. Key results: 104,258 injury crashes, 22.5% serious; wet vs dry +0.55 percentage points (no clear difference); single vs dual carriageway +3.24 percentage points (clear difference).</p></noscript>
-<script defer src="assets/app.bundle.js?v=20261204a"></script>
+<script defer src="assets/app.bundle.js?v=20261205b"></script>
 </body>
 </html>
