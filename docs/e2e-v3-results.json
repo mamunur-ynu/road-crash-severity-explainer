@@ -57,12 +57,12 @@
  [
   "every chart card has tools",
   true,
-  9
+  10
  ],
  [
   "PNG export downloads a real image",
   true,
-  142781
+  139402
  ],
  [
   "SVG export is self-contained (no var(), no hit rects)",
