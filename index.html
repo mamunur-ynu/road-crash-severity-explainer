@@ -17,36 +17,57 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316324F'/%3E%3Cpath d='M16 3v26' stroke='%23fff' stroke-width='3' stroke-dasharray='5 4'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/SourceSans3-var-latin.woff" as="font" type="font/woff" crossorigin>
 <script>try{var t=localStorage.getItem("rcs-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
-<link rel="stylesheet" href="assets/css/tokens.css?v=20261205b">
-<link rel="stylesheet" href="assets/css/base.css?v=20261205b">
-<link rel="stylesheet" href="assets/css/layout.css?v=20261205b">
-<link rel="stylesheet" href="assets/css/components.css?v=20261205b">
-<link rel="stylesheet" href="assets/css/animation.css?v=20261205b">
-<link rel="stylesheet" href="assets/css/print.css?v=20261205b" media="print">
+<link rel="stylesheet" href="assets/css/tokens.css?v=20261205c">
+<link rel="stylesheet" href="assets/css/base.css?v=20261205c">
+<link rel="stylesheet" href="assets/css/layout.css?v=20261205c">
+<link rel="stylesheet" href="assets/css/components.css?v=20261205c">
+<link rel="stylesheet" href="assets/css/animation.css?v=20261205c">
+<link rel="stylesheet" href="assets/css/print.css?v=20261205c" media="print">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"><i></i></div>
 
-<nav class="nav" aria-label="Sections">
-  <div class="wrap">
-    <a class="brand" href="#top">Road Crash Severity</a>
-    <ul>
-      <li><a class="link" href="#overview">Overview</a></li>
-      <li><a class="link" href="#numbers">Numbers</a></li>
-      <li><a class="link" href="#findings">Findings</a></li>
-      <li><a class="link" href="#surface">Surface</a></li>
-      <li><a class="link" href="#road">Road type</a></li>
-      <li><a class="link" href="#within">Wet vs dry</a></li>
-      <li><a class="link" href="#adjusted">Adjusted</a></li>
-      <li><a class="link" href="#compare">Compare</a></li>
-      <li><a class="link" href="#limits">Limits</a></li>
-      <li><a class="link" href="#method">Method &amp; data</a></li>
-    </ul>
-    <button class="nav-btn" type="button" data-open-drawer aria-haspopup="dialog">Methods</button>
-    <button class="nav-btn" type="button" id="themeBtn" aria-pressed="false" aria-label="Switch to dark theme"><span>Dark</span></button>
+<header class="topbar">
+  <button class="nav-btn menu-btn" type="button" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation menu"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="#top">Road Crash Severity</a>
+  <button class="nav-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span>Dark</span></button>
+</header>
+<div class="sb-overlay" id="sbOverlay" hidden></div>
+<aside class="sidebar" id="sidebar" aria-label="Site navigation">
+  <div class="sb-head">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><span class="lbl">Road Crash Severity</span></a>
+    <button class="nav-btn sb-close" type="button" id="sbClose" aria-label="Close navigation menu">&times;</button>
   </div>
-</nav>
+  <nav class="sb-nav" aria-label="Sections">
+      <div class="sb-group"><p class="sb-label" id="sbg-research">Research</p><ul aria-labelledby="sbg-research">
+        <li><a class="link" href="#overview"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span class="lbl">Overview</span></a></li>
+        <li><a class="link" href="#numbers"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lbl">Numbers</span></a></li>
+        <li><a class="link" href="#findings"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span class="lbl">Findings</span></a></li>
+      </ul></div>
+      <div class="sb-group"><p class="sb-label" id="sbg-evidence">Evidence</p><ul aria-labelledby="sbg-evidence">
+        <li><a class="link" href="#surface"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span class="lbl">Surface</span></a></li>
+        <li><a class="link" href="#road"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3"/></svg><span class="lbl">Road type</span></a></li>
+        <li><a class="link" href="#joint"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="lbl">Joint view</span></a></li>
+        <li><a class="link" href="#within"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8h12M6 16h12M14 4l4 4-4 4M10 12l-4 4 4 4"/></svg><span class="lbl">Wet vs dry</span></a></li>
+        <li><a class="link" href="#adjusted"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="lbl">Adjusted analysis</span></a></li>
+      </ul></div>
+      <div class="sb-group"><p class="sb-label" id="sbg-tools">Tools</p><ul aria-labelledby="sbg-tools">
+        <li><a class="link" href="#compare"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H4v18h4M16 3h4v18h-4M12 7v10"/></svg><span class="lbl">Compare groups</span></a></li>
+      </ul></div>
+      <div class="sb-group"><p class="sb-label" id="sbg-reference">Reference</p><ul aria-labelledby="sbg-reference">
+        <li><a class="link" href="#limits"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg><span class="lbl">Limits</span></a></li>
+        <li><a class="link" href="#method"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/></svg><span class="lbl">Method &amp; data</span></a></li>
+      </ul></div>
+  </nav>
+  <div class="sb-foot">
+    <button class="sb-btn" type="button" data-open-drawer aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span class="lbl">Methods and sources</span></button>
+    <button class="sb-btn" type="button" id="themeBtn" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span class="lbl">Dark</span></button>
+    <button class="sb-btn sb-collapse" type="button" id="sbCollapse" aria-expanded="true" aria-controls="sidebar" aria-label="Collapse sidebar"><svg class="ic chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl">Collapse</span></button>
+  </div>
+</aside>
+<div class="content" id="content">
+
 
 <header class="hero" id="top">
   <div class="wrap hero-grid">
@@ -134,6 +155,19 @@
   <p class="note reveal" style="margin-top:var(--s-3)">Single carriageways, where most crashes happen, have a higher serious share than dual carriageways. The ranges do not overlap. The adjusted analysis below adds speed limit and other factors, and the gap remains.</p>
 </section>
 
+<section id="joint" aria-labelledby="h-joint">
+  <div class="sec-head reveal"><div class="eyebrow">Extension: joint analysis</div><h2 id="h-joint">Road surface and road type together</h2>
+    <p>The two earlier charts look at one factor at a time. Here every crash is placed in one cell by <b>both</b> its road surface and its road type, so you can see whether a pattern holds inside a road type. Each cell shows the serious share and how many crashes stand behind it.</p></div>
+  <div class="chart-card reveal">
+    <h3 class="chart-title">Serious share of crashes by road surface and road type</h3>
+    <p class="chart-sub" id="jointSub">Darker cells have a higher serious share. Cells marked † hold fewer than 500 crashes and are unstable.</p>
+    <div id="cJoint"></div>
+    <ul class="legend" aria-label="Heatmap key"><li><span class="sw heat"></span>Serious share (lighter = lower, darker = higher)</li><li><span class="sw small"></span>† Fewer than 500 crashes: unstable</li><li>Blank = no crashes in that cell</li></ul>
+  </div>
+  <div class="how reveal" id="jointNote"></div>
+  <details class="table-wrap reveal" id="jointData"><summary>See the joint table (every cell, with 95% intervals)</summary><div class="table-scroll" id="jointTable"></div></details>
+</section>
+
 <section id="within" aria-labelledby="h-within">
   <div class="sec-head reveal"><div class="eyebrow">Wet versus dry, within road types</div><h2 id="h-within">Could road type explain the wet–dry result?</h2>
     <p>We split by road type and compared wet with dry inside each type. Wet is slightly higher in every type, but the gaps are small on big road types, and none is clearly more than chance.</p></div>
@@ -213,9 +247,10 @@
     <div><h3>Credits</h3><p>Built by Group 10 for the course Big Data Analytics &amp; Application, Yunnan University. Published by MD Mamunur Rashid Mamun.</p></div>
     <div><h3>Data attribution</h3><p>Contains public sector information from the UK Department for Transport, licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. <a href="https://www.gov.uk/government/collections/road-accidents-and-safety-statistics">Road safety statistics</a>.</p></div>
     <div><h3>References and sources</h3><ol class="refs"><li>UK Department for Transport, <a href="https://www.gov.uk/government/collections/road-accidents-and-safety-statistics">Road safety statistics</a> (STATS19 collisions, 2023).</li><li>Open Government Licence v3.0 (link above).</li><li>Apache Spark documentation, <a href="https://spark.apache.org/docs/3.5.1/ml-classification-regression.html">MLlib: Classification and regression, Generalized linear regression</a> (binomial family, logit link; the 3.5.1 docs page, which is the page that could be opened and checked). The analysis itself ran on Apache Spark 3.5.3.</li></ol><p><button class="btn ghost" type="button" data-open-drawer style="color:var(--foot-link);border-color:var(--foot-link);margin-top:var(--s-3)">Methods and sources</button></p></div>
-    <div><h3>Please note</h3><p>This is a student prototype for a university course, not an official statistic. It uses one year of past data and is not real-time crash information. Last updated 2 December 2026.</p></div>
+    <div><h3>Please note</h3><p>This is a student prototype for a university course, not an official statistic. It uses one year of past data and is not real-time crash information. Last updated 5 December 2026.</p></div>
   </div>
 </footer>
+</div>
 <dialog id="drawer" class="drawer" aria-labelledby="drawerT"><div class="inner">
   <button class="btn ghost close" type="button" data-close>Close</button>
   <h2 id="drawerT">Methods and sources</h2>
@@ -228,6 +263,6 @@
 </div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:1rem;max-width:60ch;margin:auto">This explainer draws its charts with JavaScript. Key results: 104,258 injury crashes, 22.5% serious; wet vs dry +0.55 percentage points (no clear difference); single vs dual carriageway +3.24 percentage points (clear difference).</p></noscript>
-<script defer src="assets/app.bundle.js?v=20261205b"></script>
+<script defer src="assets/app.bundle.js?v=20261205c"></script>
 </body>
 </html>

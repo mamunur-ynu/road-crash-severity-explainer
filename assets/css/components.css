@@ -110,5 +110,12 @@ details.table-wrap[open] summary::after{content:"\2212"}
 .how ul{margin:var(--s-2) 0 0;padding-left:1.2rem}
 .refs{margin:0;padding-left:1.2rem;font-size:var(--fs-0)}
 .refs li{margin:.3rem 0}
-@media print{.tools,.nav-btn,#drawer,[data-open-drawer]{display:none!important}}
-@media(max-width:640px){.nav [data-open-drawer]{display:none}.nav .wrap{gap:var(--s-2)}}
+@media print{.tools,.nav-btn,#drawer,[data-open-drawer],.sidebar,.topbar,.sb-overlay{display:none!important}.content{margin-left:0!important}}
+
+
+/* joint heatmap */
+.hm-plot{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sw.heat{width:34px;height:12px;border-radius:3px;background:linear-gradient(90deg,var(--navy-wash),var(--navy))}
+.hm-cell{outline:none}
+.hm-cell:focus-visible rect{stroke:var(--amber);stroke-width:3}
+#jointTable td.num{text-align:right;font-variant-numeric:tabular-nums}
