@@ -507,6 +507,122 @@ function dotChart(el, opts) {
   };
 }
 
+/* --- heatmap.js --- */
+// Joint heatmap: serious share for every road surface x road type cell, with sample size and a small-sample flag.
+
+const hmEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let hmUid = 0;
+
+const hmHex = (h) => { let x = h.trim().replace('#', ''); if (x.length === 3) x = x.split('').map((c) => c + c).join(''); if (!/^[0-9a-f]{6}$/i.test(x)) throw new Error('heatmap: unsupported colour ' + h); const n = parseInt(x, 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const hmToHex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+const hmMix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const hmLum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+const hmContrast = (a, b) => { const x = hmLum(a), y = hmLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+/**
+ * @param {HTMLElement} el container
+ * @param {{rows:string[], cols:string[], muteRows:RegExp, muteCols:RegExp, cell:(r:string,c:string)=>({n:number,k:number}|null), title:string, desc:string, scale:number[]}} o
+ */
+function heatmap(el, o) {
+  const id = 'hm' + ++hmUid;
+  el.classList.add('chart');
+  el.innerHTML = '<div class="plot hm-plot"></div><div class="tip" role="presentation" aria-hidden="true"></div>';
+  const plot = el.querySelector('.plot'), tip = el.querySelector('.tip');
+  const root = document.documentElement;
+
+  const info = (r, c) => {
+    const x = o.cell(r, c); if (!x) return null;
+    const [lo, hi] = wilson(x.k, x.n);
+    return { ...x, p: pct(x.k, x.n), lo, hi, small: x.n < SMALL_N };
+  };
+
+  function render() {
+    const cs = getComputedStyle(root), v = (n) => cs.getPropertyValue(n).trim();
+    const card = hmHex(v('--card')), accent = hmHex(v('--navy')), ink = hmHex(v('--ink')), onNavy = hmHex(v('--on-navy'));
+    const W = Math.max(Math.round(el.clientWidth) || 0, 600);
+    const lowT = hmContrast(card, ink) >= hmContrast(card, onNavy) ? ink : onNavy, highT = lowT === ink ? onNavy : ink;
+    const ramp = { low: lowT, high: highT, mA: 0.06, mB: 0.95 };
+    for (let m = 0.06; m <= 1; m += 0.01) { if (hmContrast(hmMix(card, accent, m), lowT) >= 4.7) ramp.mA = m; else break; }
+    for (let m = 1; m >= 0; m -= 0.01) { if (hmContrast(hmMix(card, accent, m), highT) >= 4.7) ramp.mB = m; else break; }
+    const labelW = 150, top = 52, rowH = 54, gap = 14;
+    const cw = (W - labelW - 6) / o.cols.length;
+    const known = o.rows.filter((r) => !o.muteRows.test(r)), unk = o.rows.filter((r) => o.muteRows.test(r));
+    const H = top + known.length * rowH + gap + unk.length * rowH + 10;
+    const [s0, s1] = o.scale;
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${id}-t" aria-describedby="${id}-d">`;
+    s += `<title id="${id}-t">${hmEsc(o.title)}</title><desc id="${id}-d">${hmEsc(o.desc)} Use the arrow keys to move between cells.</desc>`;
+    o.cols.forEach((c, j) => {
+      const words = c.split(' '), half = Math.ceil(words.length / 2);
+      const l1 = words.slice(0, half).join(' '), l2 = words.slice(half).join(' ');
+      const x = labelW + j * cw + cw / 2, muted = o.muteCols.test(c);
+      s += `<text x="${x}" y="${top - 26}" text-anchor="middle" font-size="12.5" font-weight="650" fill="${muted ? 'var(--ink-2)' : 'var(--ink)'}">${hmEsc(l1)}${l2 ? `<tspan x="${x}" dy="15">${hmEsc(l2)}</tspan>` : ''}</text>`;
+    });
+    const cells = [];
+    let rowIdx = 0;
+    const drawRow = (r, y, muted) => {
+      s += `<text x="${labelW - 10}" y="${y + rowH / 2 + 4}" text-anchor="end" font-size="13.5" font-weight="${muted ? 500 : 650}" fill="${muted ? 'var(--ink-2)' : 'var(--ink)'}">${hmEsc(r.replace(' (self reported)', '').replace(' / out of range', ''))}</text>`;
+      o.cols.forEach((c, j) => {
+        const x = labelW + j * cw, d = info(r, c), mutedCell = muted || o.muteCols.test(c);
+        const cx = x + 2, cy = y + 2, w = cw - 4, h = rowH - 4;
+        if (!d) {
+          s += `<g class="hm-cell" data-r="${rowIdx}" data-c="${j}" tabindex="${cells.length === 0 ? 0 : -1}" role="img" aria-label="${hmEsc(r + ', ' + c + ': no crashes')}"><rect x="${cx}" y="${cy}" width="${w}" height="${h}" rx="6" fill="none" stroke="var(--line)" stroke-dasharray="3 4"/></g>`;
+          cells.push(null); return;
+        }
+        const t = Math.max(0, Math.min(1, (d.p - s0) / (s1 - s0)));
+        // Colour encodes the share only where the count is large enough to trust; unstable cells stay neutral.
+        // Two ramps (light cells with the low-text colour, dark cells with the high-text colour) keep every label at >= 4.5:1.
+        const m = mutedCell ? 0 : d.small ? Math.min(0.08, ramp.mA) : t < 0.5 ? 0.06 + (ramp.mA - 0.06) * (t / 0.5) : ramp.mB + (1 - ramp.mB) * ((t - 0.5) / 0.5);
+        const fillRGB = hmMix(card, accent, m);
+        const fill = mutedCell ? 'none' : hmToHex(fillRGB);
+        const txt = mutedCell ? 'var(--ink-2)' : hmToHex(d.small || t < 0.5 ? ramp.low : ramp.high);
+        const dag = d.small ? '†' : '';
+        const lab = `${r}, ${c}: ${d.p.toFixed(1)}% of ${fmtInt(d.n)} crashes were serious, 95% interval ${d.lo.toFixed(1)} to ${d.hi.toFixed(1)} percent${d.small ? '. Fewer than 500 crashes, unstable' : ''}${mutedCell ? '. Unknown category, not interpreted' : ''}`;
+        s += `<g class="hm-cell" data-r="${rowIdx}" data-c="${j}" tabindex="${cells.length === 0 ? 0 : -1}" role="img" aria-label="${hmEsc(lab)}">`;
+        s += `<rect x="${cx}" y="${cy}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${mutedCell ? 'var(--line)' : (d.small ? 'var(--amber)' : 'var(--line-2)')}" stroke-width="${d.small ? 1.6 : 1}"${d.small ? ' stroke-dasharray="4 3"' : ''}/>`;
+        s += `<text x="${x + cw / 2}" y="${y + 24}" text-anchor="middle" font-size="15" font-weight="700" fill="${txt}">${d.p.toFixed(1)}%${dag}</text>`;
+        s += `<text x="${x + cw / 2}" y="${y + 42}" text-anchor="middle" font-size="11.5" fill="${txt}" opacity=".9">n = ${fmtInt(d.n)}</text></g>`;
+        cells.push({ r, c, d });
+      });
+      rowIdx++;
+    };
+    known.forEach((r, i) => drawRow(r, top + i * rowH, false));
+    const uy = top + known.length * rowH + gap;
+    if (unk.length) s += `<line x1="${labelW}" x2="${W - 6}" y1="${uy - gap / 2}" y2="${uy - gap / 2}" stroke="var(--line)"/><text x="${labelW - 10}" y="${uy - 2}" text-anchor="end" font-size="10.5" fill="var(--ink-2)">not interpreted</text>`;
+    unk.forEach((r, i) => drawRow(r, uy + i * rowH, true));
+    s += '</svg>';
+    plot.innerHTML = s;
+    const svg = plot.querySelector('svg'), nodes = [...svg.querySelectorAll('.hm-cell')];
+    const nr = o.rows.length, nc = o.cols.length;
+    const show = (g, ev) => {
+      const k = nodes.indexOf(g), cell = cells[k]; if (!cell) { tip.classList.remove('show'); return; }
+      const { r, c, d } = cell;
+      tip.innerHTML = `<b>${hmEsc(r)} · ${hmEsc(c)}</b><br>${d.p.toFixed(1)}% serious (${fmtInt(d.k)} of ${fmtInt(d.n)})<br>95% interval ${d.lo.toFixed(1)}–${d.hi.toFixed(1)}%${d.small ? '<br><b>Small sample: unstable</b>' : ''}`;
+      const box = el.getBoundingClientRect(), gb = g.getBoundingClientRect();
+      const x = ev && ev.clientX != null ? ev.clientX - box.left : gb.left - box.left + gb.width / 2;
+      const y = gb.top - box.top;
+      tip.style.left = Math.max(8, Math.min(x - 100, box.width - 220)) + 'px'; tip.style.top = Math.max(0, y - 86) + 'px';
+      tip.classList.add('show');
+    };
+    nodes.forEach((g) => {
+      g.addEventListener('mousemove', (e) => show(g, e)); g.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      g.addEventListener('focus', () => show(g)); g.addEventListener('blur', () => tip.classList.remove('show'));
+      g.addEventListener('keydown', (e) => {
+        let r = +g.dataset.r, c = +g.dataset.c;
+        if (e.key === 'ArrowRight') c++; else if (e.key === 'ArrowLeft') c--; else if (e.key === 'ArrowDown') r++; else if (e.key === 'ArrowUp') r--; else if (e.key === 'Home') c = 0; else if (e.key === 'End') c = nc - 1; else return;
+        e.preventDefault(); if (r < 0 || r >= nr || c < 0 || c >= nc) return;
+        const n = nodes[r * nc + c]; if (n) { nodes.forEach((x) => x.setAttribute('tabindex', '-1')); n.setAttribute('tabindex', '0'); n.focus(); }
+      });
+    });
+  }
+
+  let raf = 0, lastW = 0;
+  const redraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
+  if (window.ResizeObserver) new ResizeObserver(() => { const w = Math.round(el.clientWidth); if (w !== lastW) { lastW = w; redraw(); } }).observe(el);
+  new MutationObserver(redraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  render();
+  return { update: render, reveal() {} };
+}
+
 /* --- forest.js --- */
 // Forest plot of odds ratios (log scale) with 95% Wald intervals; reference line at 1. Keyboard and touch accessible.
 
@@ -709,20 +825,22 @@ function download(blob, name) {
 
 /* ---------- theme ---------- */
 function initTheme(toast) {
-  const btn = document.getElementById('themeBtn');
-  if (!btn) return;
+  const btns = [...document.querySelectorAll('[data-theme-toggle]')];
+  if (!btns.length) return;
   const sync = () => {
     const dark = root.dataset.theme === 'dark';
-    btn.setAttribute('aria-pressed', String(dark));
-    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    btn.querySelector('span').textContent = dark ? 'Light' : 'Dark';
+    btns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(dark));
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      const l = btn.querySelector('span'); if (l) l.textContent = dark ? 'Light' : 'Dark';
+    });
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0D1620' : '#16324F';
   };
-  btn.addEventListener('click', () => {
+  btns.forEach((btn) => btn.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('rcs-theme', root.dataset.theme); } catch (e) { /* storage may be blocked */ }
     sync(); toast(root.dataset.theme === 'dark' ? 'Dark theme' : 'Light theme');
-  });
+  }));
   sync();
 }
 
@@ -792,7 +910,63 @@ function initDrawer() {
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
 
+/* ---------- sidebar: collapsible on desktop, slide-out drawer on mobile ---------- */
+function initSidebar() {
+  const sb = document.getElementById('sidebar'), menu = document.getElementById('menuBtn'), close = document.getElementById('sbClose');
+  const overlay = document.getElementById('sbOverlay'), collapse = document.getElementById('sbCollapse'), content = document.getElementById('content');
+  if (!sb || !menu) return;
+  const mq = matchMedia('(max-width: 1099px)');
+  let lastFocus = null;
+  const isOpen = () => document.body.classList.contains('sb-open');
+  const focusables = () => [...sb.querySelectorAll('a[href],button:not([disabled])')].filter((e) => e.offsetParent !== null);
+  const setMobileState = () => { // closed drawer must not be reachable by keyboard or screen reader
+    if (mq.matches && !isOpen()) { sb.setAttribute('inert', ''); sb.setAttribute('aria-hidden', 'true'); }
+    else { sb.removeAttribute('inert'); sb.removeAttribute('aria-hidden'); }
+  };
+  function open() {
+    lastFocus = document.activeElement; document.body.classList.add('sb-open'); overlay.hidden = false;
+    menu.setAttribute('aria-expanded', 'true'); setMobileState();
+    if (content) content.setAttribute('inert', '');
+    requestAnimationFrame(() => (close || focusables()[0]).focus());
+  }
+  function shut(restore = true) {
+    if (!isOpen()) return;
+    document.body.classList.remove('sb-open'); overlay.hidden = true; menu.setAttribute('aria-expanded', 'false');
+    if (content) content.removeAttribute('inert'); setMobileState();
+    if (restore) (lastFocus && document.contains(lastFocus) && lastFocus !== document.body ? menu : menu).focus();
+  }
+  menu.addEventListener('click', () => (isOpen() ? shut() : open()));
+  close.addEventListener('click', () => shut());
+  overlay.addEventListener('click', () => shut());
+  sb.addEventListener('click', (e) => { if (mq.matches && e.target.closest('a.link')) shut(false); });
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen() || !mq.matches) return;
+    if (e.key === 'Escape') { if (!document.getElementById('drawer')?.open) { e.preventDefault(); shut(); } return; }
+    if (e.key === 'Tab') {
+      const f = focusables(); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  // desktop collapse (remembered; ignored on mobile)
+  const setCollapsed = (on) => {
+    document.body.classList.toggle('sb-collapsed', on);
+    collapse.setAttribute('aria-expanded', String(!on));
+    collapse.setAttribute('aria-label', on ? 'Expand sidebar' : 'Collapse sidebar');
+    const l = collapse.querySelector('.lbl'); if (l) l.textContent = on ? 'Expand' : 'Collapse';
+    try { localStorage.setItem('rcs-sb', on ? '1' : '0'); } catch (e) { /* storage may be blocked */ }
+  };
+  collapse.addEventListener('click', () => setCollapsed(!document.body.classList.contains('sb-collapsed')));
+  try { if (localStorage.getItem('rcs-sb') === '1') setCollapsed(true); } catch (e) { /* ignore */ }
+  const onMq = () => { if (!mq.matches) { shut(false); } setMobileState(); };
+  (mq.addEventListener ? mq.addEventListener('change', onMq) : mq.addListener(onMq));
+  setMobileState();
+  // scroll lock + links inside the drawer jump even though the content is inert
+}
+
 /* --- app.js --- */
+
 
 
 
@@ -848,6 +1022,36 @@ function buildCharts() {
   });
 }
 
+
+/* ---------- joint analysis (surface x road type) ---------- */
+const J_SURF = ['Dry', 'Wet or damp', 'Frost or ice', 'Snow', 'Flood over 3cm deep', 'Missing / out of range', 'Unknown (self reported)'];
+const J_ROAD = ['Single carriageway', 'Dual carriageway', 'Roundabout', 'One way street', 'Slip road', 'Unknown road type'];
+const J_UNK = /Unknown|Missing/;
+const jraw = (r, c) => { const x = D.joint.find((j) => j[0] === r && j[1] === c); return x ? { n: x[2], k: x[3] } : null; };
+function buildJoint() {
+  heatmap($('cJoint'), {
+    rows: J_SURF, cols: J_ROAD, muteRows: J_UNK, muteCols: J_UNK, cell: jraw, scale: [5, 26],
+    title: 'Serious share of crashes by road surface and road type',
+    desc: 'Heatmap with one cell for each road surface and road type. Each cell shows the percentage of crashes that were serious and the number of crashes.',
+  });
+  const ks = J_SURF.filter((r) => !J_UNK.test(r)), kr = J_ROAD.filter((c) => !J_UNK.test(c));
+  const known = []; ks.forEach((r) => kr.forEach((c) => { const x = jraw(r, c); if (x) known.push({ r, c, ...x }); }));
+  const small = known.filter((x) => x.n < SMALL_N), total = D.total[0];
+  const big4 = ['Dry', 'Wet or damp'].flatMap((r) => ['Single carriageway', 'Dual carriageway'].map((c) => jraw(r, c)));
+  const big4n = big4.reduce((a, x) => a + x.n, 0);
+  const dryShares = kr.map((c) => jraw('Dry', c)).filter((x) => x && x.n >= SMALL_N).map((x) => pct(x.k, x.n));
+  const diffs = kr.map((c) => { const d = jraw('Dry', c), w = jraw('Wet or damp', c); return d && w && d.n >= SMALL_N && w.n >= SMALL_N ? compare(d.n, d.k, w.n, w.k).d : null; }).filter((x) => x != null);
+  set('jointNote', `<h4>How to read this</h4><ul>
+    <li><b>${known.length}</b> cells combine a known surface with a known road type. <b>${small.length}</b> of them hold fewer than ${SMALL_N} crashes (marked †); their shares jump around from small counts and should not be ranked.</li>
+    <li>The four biggest cells (dry or wet, on single or dual carriageways) hold <b>${(100 * big4n / total).toFixed(0)}%</b> of all ${fmtInt(total)} crashes. The shares there are stable.</li>
+    <li>On dry roads the serious share runs from <b>${Math.min(...dryShares).toFixed(1)}%</b> to <b>${Math.max(...dryShares).toFixed(1)}%</b> across road types, while the wet-minus-dry gap inside a road type runs only from <b>${signed(Math.min(...diffs), 1)}</b> to <b>${signed(Math.max(...diffs), 1)}</b> percentage points. Road type separates crashes more than surface does.</li>
+    <li>These cells are raw shares. They are not adjusted for speed limit, light or area (see the adjusted analysis) and they show association, not cause.</li></ul>`);
+  const rows = [];
+  J_SURF.forEach((r) => J_ROAD.forEach((c) => { const x = jraw(r, c); if (x) { const [lo, hi] = wilson(x.k, x.n); rows.push({ r, c, ...x, p: pct(x.k, x.n), lo, hi, unk: J_UNK.test(r) || J_UNK.test(c) }); } }));
+  let h = `<table><caption>Serious share for every road surface and road type combination, Great Britain 2023. Unknown and missing categories are kept for completeness but not interpreted.</caption><thead><tr><th scope="col">Road surface</th><th scope="col">Road type</th><th scope="col">Crashes</th><th scope="col">Serious</th><th scope="col">Serious share</th><th scope="col">95% interval</th><th scope="col">Sample</th></tr></thead><tbody>`;
+  rows.forEach((x) => { h += `<tr><th scope="row">${x.r}</th><td>${x.c}</td><td class="num">${fmtInt(x.n)}</td><td class="num">${fmtInt(x.k)}</td><td class="num">${x.p.toFixed(2)}%</td><td class="num">${x.lo.toFixed(1)}–${x.hi.toFixed(1)}%</td><td>${x.unk ? 'Unknown category' : x.n < SMALL_N ? 'Small (&lt; ' + SMALL_N + ')' : 'Adequate'}</td></tr>`; });
+  set('jointTable', h + '</tbody></table>');
+}
 
 /* ---------- adjusted analysis (forest plot) ---------- */
 function buildAdj() {
@@ -924,14 +1128,17 @@ function motion() {
   }), { threshold: 0.05 });
   document.querySelectorAll('.chart').forEach((n) => cio.observe(n));
 
-  const links = [...document.querySelectorAll('.nav a.link')];
+  const links = [...document.querySelectorAll('.sidebar a.link')];
   const secs = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
   const nio = new IntersectionObserver((es) => {
     es.forEach((e) => { if (e.isIntersecting) {
       links.forEach((a) => a.removeAttribute('aria-current'));
       const a = links.find((l) => l.getAttribute('href') === '#' + e.target.id);
-      if (a) { a.setAttribute('aria-current', 'true'); const ul = a.closest('ul'); // move only the nav strip sideways; never touch page scroll
-        if (ul) ul.scrollTo({ left: a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: 'auto' }); }
+      if (a) {
+        a.setAttribute('aria-current', 'true');
+        const nav = a.closest('.sb-nav'); // keep the active link visible inside the sidebar without moving the page
+        if (nav && nav.scrollHeight > nav.clientHeight) { const t = a.offsetTop - nav.offsetTop; if (t < nav.scrollTop || t + a.offsetHeight > nav.scrollTop + nav.clientHeight) nav.scrollTop = Math.max(0, t - nav.clientHeight / 2); }
+      }
     } });
   }, { rootMargin: '-45% 0px -50% 0px' });
   secs.forEach((s) => nio.observe(s));
@@ -941,7 +1148,7 @@ function motion() {
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
 }
 
-fillNumbers(); buildCharts(); buildAdj(); buildTable(); initCompare({ toast }); initTheme(toast); addToolbars(toast); initDrawer();
+fillNumbers(); buildCharts(); buildJoint(); buildAdj(); buildTable(); initCompare({ toast }); initTheme(toast); addToolbars(toast); initDrawer(); initSidebar();
 $('dlCsv').onclick = downloadCSV; $('dlCsv2').onclick = downloadCSV;
 $('print').onclick = () => { document.querySelectorAll('details.table-wrap').forEach((d) => (d.open = true)); print(); };
 motion();
