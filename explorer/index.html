@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Road Crash Severity Explorer · Great Britain 2023 (Group 10)</title>
+<meta name="claude:search" content="Interactive explorer of UK road crash severity in 2023. Filter 104,258 police-recorded injury crashes by road, weather, time and police area, see the share that were serious with 95% intervals, view a crash map, trends, rankings and two-group comparisons. Similar to a road-safety dashboard or crash mapper. Built from open STATS19 data.">
+<style>
+:root{--navy:#16324F;--teal:#28a197;--orange:#f46a25;--red:#b3261e;--ink:#1b2430;--mute:#5b6670;--line:#d7dce1;--bg:#f6f7f9;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font:16.5px/1.62 'Inter','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI Variable','Segoe UI',Roboto,'Noto Sans','Helvetica Neue',Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:'tnum' 1,'cv11' 1}
+header{background:linear-gradient(120deg,#16324F,#1d5a73 70%,#28a197);color:#fff;padding:18px 24px}header h1{margin:0;font:700 36px/1.15 'Iowan Old Style','Palatino Linotype',Palatino,'Noto Serif',Georgia,serif;letter-spacing:-.01em}header p{margin:10px 0 0;font-size:16.5px;line-height:1.6;opacity:.92;max-width:860px;font-weight:400}
+nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 12px;position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{letter-spacing:.005em;border:0;background:none;padding:14px 18px;font-weight:600;font-size:16px;font-family:inherit;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--navy);border-color:var(--teal)}
+.wrap{display:grid;grid-template-columns:270px 1fr;gap:16px;max-width:1280px;margin:16px auto;padding:0 16px}
+@media(max-width:860px){aside{position:static;max-height:none}.wrap{grid-template-columns:1fr}#ftog{display:inline-block!important}#fctl.closed,#fctl.closed~div,#fctl.closed~p{display:none}}
+aside{position:sticky;top:56px;max-height:calc(100vh - 70px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;align-self:start}
+aside h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+aside label{display:block;font-size:13.5px;color:var(--mute);margin:10px 0 3px}
+aside select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;font:600 13px Arial;cursor:pointer}.btn:hover{border-color:var(--teal)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px #0001}.kpi:nth-child(2){border-left-color:var(--orange)}.kpi:nth-child(3){border-left-color:#2a6f97}.kpi:nth-child(4){border-left-color:var(--red)}.kpi b{display:block;font:700 42px/1.1 'Iowan Old Style','Palatino Linotype',Palatino,'Noto Serif',Georgia,serif;color:var(--navy);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}.kpi span{font-size:14px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.panel h2{margin:0 0 6px;font-size:21px;font-weight:700;letter-spacing:-.01em}.note{font-size:14px;color:var(--mute)}.panel{border-radius:12px;box-shadow:0 1px 3px #0001}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:12px}
+.warn{border-left:4px solid var(--orange);background:#fff4ee;padding:12px 14px;border-radius:8px;font-size:15px;margin-top:12px}
+.row{display:grid;grid-template-columns:230px minmax(120px,1fr) 230px;align-items:center;gap:8px;font-size:15px;padding:4px 0}
+.row .lab{text-align:right;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{position:relative;height:18px}.track .ci{position:absolute;top:8px;height:2px;background:var(--navy)}.track .dot.hi{background:var(--orange)}.track .dot.lo{background:#2a6f97}.track .dot{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--teal);border:2px solid var(--navy)}
+.track .ov{position:absolute;top:0;bottom:0;border-left:2px dashed var(--orange)}
+.row .val{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--mute);white-space:nowrap}@media(max-width:700px){.row{grid-template-columns:110px 1fr}.row .val{grid-column:1/3;white-space:normal;padding-left:118px}.grid2{grid-template-columns:1fr}}.small .dot{background:#bbb;border-color:#888}.small .ci{background:#888}
+#mapbox{position:relative;height:560px;border:0;border-radius:0;background:#eef1f4;overflow:hidden}
+#cv{width:100%;height:100%;display:block;cursor:grab}
+#legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+#stats{position:absolute;left:0;right:0;top:0;background:rgba(22,50,79,.92);color:#fff;font-size:14.5px;padding:8px 14px}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;display:none;box-shadow:0 2px 8px #0002}
+#home{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:12px;align-items:start}@media(max-width:1100px){#home{grid-template-columns:1fr}}#home .panel{margin-top:0;margin-bottom:12px}#home .row{grid-template-columns:150px minmax(60px,1fr) 150px;font-size:13.5px}#home .val{white-space:normal;font-size:12.5px}
+
+.ab-hero{background:linear-gradient(120deg,#16324F,#1d5a73 75%,#28a197);color:#fff;border-radius:14px;padding:28px 30px}
+.ab-hero h2{font:700 30px/1.2 'Iowan Old Style','Palatino Linotype',Palatino,'Noto Serif',Georgia,serif;margin:0 0 10px;color:#fff}
+.ab-hero p{margin:0;font-size:17.5px;line-height:1.65;max-width:820px;opacity:.95}
+.ab-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.ab-tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px #0001}
+.ab-tile small{display:block;text-transform:uppercase;letter-spacing:.09em;font-size:12px;color:var(--mute);font-weight:700}
+.ab-tile b{display:block;font:700 28px/1.2 'Iowan Old Style',Palatino,Georgia,serif;color:var(--navy);margin:4px 0}
+.ab-tile span{font-size:14.5px;color:var(--mute)}
+.ab-h{font:700 24px/1.25 'Iowan Old Style','Palatino Linotype',Palatino,'Noto Serif',Georgia,serif;margin:30px 0 4px;color:var(--navy)}
+.ab-sub{margin:0 0 12px;color:var(--mute);font-size:15.5px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.flow div{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.flow div b{display:block;color:var(--teal);font-size:13px;letter-spacing:.08em}
+.flow div span{font-size:14.5px;color:var(--ink)}
+.cant{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cant div{background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:10px;padding:14px 16px}
+.cant b{display:block;margin-bottom:2px}.cant span{font-size:15px;color:var(--mute)}
+.res{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.res th,.res td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}.res th{background:#f3f6f8;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700}.pill.y{background:#fde8dd;color:#9a3a10}.pill.n{background:#e6eef3;color:#1d4d6b}
+.ab-foot{margin-top:26px;padding:16px 18px;background:#fff;border:1px dashed var(--line);border-radius:10px;font-size:14px;color:var(--mute)}
+
+/* ---- motion ---- */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.35)}100%{transform:scale(1);opacity:1}}
+@keyframes grow{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@keyframes drawline{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes cell{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #28a19788}100%{box-shadow:0 0 0 10px #28a19700}}
+@keyframes soft{from{opacity:.55}to{opacity:1}}
+#main.enter>*,#main.enter .kpis>*,#main.enter .grid2>*,#main.enter .cant>*,#main.enter .ab-tiles>*,#main.enter .flow>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+#main.enter>*:nth-child(2){animation-delay:.07s}#main.enter>*:nth-child(3){animation-delay:.14s}#main.enter>*:nth-child(4){animation-delay:.21s}#main.enter>*:nth-child(5){animation-delay:.28s}#main.enter>*:nth-child(n+6){animation-delay:.35s}
+#main.enter .kpis>*:nth-child(2),#main.enter .ab-tiles>*:nth-child(2),#main.enter .flow>*:nth-child(2){animation-delay:.12s}#main.enter .kpis>*:nth-child(3),#main.enter .ab-tiles>*:nth-child(3),#main.enter .flow>*:nth-child(3){animation-delay:.2s}#main.enter .kpis>*:nth-child(4),#main.enter .ab-tiles>*:nth-child(4),#main.enter .flow>*:nth-child(4){animation-delay:.28s}
+#main.soft .panel{animation:soft .25s ease both}
+.track .dot{animation:pop .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:.25s}
+.track .ci{transform-origin:center;animation:grow .6s ease both;animation-delay:.15s}
+.row{transition:background .15s}.row:hover{background:#f1f6f8;border-radius:6px}
+svg .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:drawline 1.2s ease-out .15s forwards}
+svg .bd{animation:fadein 1s ease .5s both}
+svg .pt{animation:pop .5s ease both}
+svg .hc{transform-box:fill-box;transform-origin:center;animation:cell .45s ease both}
+.kpi,.panel,.ab-tile,.cant div,.flow div{transition:transform .2s ease,box-shadow .2s ease}
+.kpi:hover,.ab-tile:hover,.cant div:hover,.flow div:hover{transform:translateY(-3px);box-shadow:0 8px 20px #16324f22}
+.panel:hover{box-shadow:0 4px 14px #16324f14}
+.btn{transition:transform .12s,border-color .15s,background .15s}.btn:active{transform:scale(.95)}.btn:hover{background:#f1faf9}
+nav button{transition:color .2s,border-color .25s,background .2s}nav button:hover{color:var(--navy);background:#f3f7f9}
+.live{margin-left:auto;align-self:center;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap}.live i{width:9px;height:9px;border-radius:50%;background:var(--teal);animation:pulse 1.8s infinite}
+#stats{transition:background .3s}#stats.flash{background:rgba(40,161,151,.95)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}svg .ln{stroke-dashoffset:0}}
+
+.row.hl{background:#fff4d6;border-radius:6px;font-weight:700}
+#sel{position:absolute;right:10px;bottom:10px;max-width:330px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:10px;padding:10px 12px;font-size:14px;display:none;box-shadow:0 4px 14px #0002}
+#mm{position:absolute;left:10px;top:48px;background:rgba(255,255,255,.95);padding:6px 8px;font-size:13.5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.dt{margin-top:10px}.dt caption{text-align:left;font-weight:700;padding:6px 0;font-size:16px}
+.sel2{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{cursor:pointer;background:#fafbfc}
+.hide{display:none}.wrap.one{grid-template-columns:minmax(0,1fr);max-width:1040px}footer{max-width:1280px;margin:20px auto;padding:0 16px 30px;font-size:12.5px;color:var(--mute)}
+
+/* ===== v3: previous typography restored; boxes rebuilt ===== */
+.wrap{max-width:1320px;gap:18px}
+aside{border-radius:12px;padding:0;box-shadow:none;border:1px solid var(--line)}
+aside h3{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.1em;color:var(--navy)}
+#fctl{padding:8px 14px 4px}
+.fg{border-bottom:1px solid #edf1f4;padding:6px 0}.fg summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--navy);padding:6px 0;list-style:none;display:flex;justify-content:space-between}.fg summary::after{content:'▾';color:#6b7885}.fg:not([open]) summary::after{content:'▸'}
+.fg label{margin:8px 0 3px}#filters>div:last-of-type{padding:10px 14px 4px}#msg{padding:0 14px 10px}
+.phead{margin:2px 0 12px}.phead h2{margin:0;font-size:25px;font-weight:700;color:var(--navy)}.phead p{margin:3px 0 0;color:#4a5866;font-size:16px;max-width:820px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.chiplab{font-size:13.5px;font-weight:700;color:#566371}
+.chip{border:1px solid #bcd6d7;background:#e6f4f4;color:#0b5557;border-radius:99px;padding:4px 11px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.chip:hover{background:#d2ecec}.chip.clear{background:#fff;border-color:var(--line);color:#44525f}.chip.static{cursor:default}
+.step{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0}.step div{flex:1 1 220px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px}.step b{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;align-items:center;justify-content:center;margin-right:8px;font-size:13px}
+/* ---- boxes: one consistent card, accent drawn inside the clipped box (no curved borders) ---- */
+.panel,.kpi,.warn,.ab-tile,.cant div,.flow div,.step div,.chips{background:#fff;border:1px solid #d9e1e8;border-radius:12px;box-shadow:0 1px 2px #16324f10}
+.panel{padding:18px 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:0 0 14px}
+.kpi{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:20px 20px 16px;min-height:138px;border-left:1px solid #d9e1e8!important}
+.kpi::before,.ab-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--teal)}
+.kpi:nth-child(2)::before{background:var(--orange)}.kpi:nth-child(3)::before{background:#2a6f97}.kpi:nth-child(4)::before{background:#b3261e}
+.kpi small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#566371}
+.kpi b{margin-top:2px}
+.kpi span{margin-top:auto;font-size:14px;line-height:1.4;color:#566371}
+.warn{position:relative;overflow:hidden;background:#fff6f0;border:1px solid #f1cdb8;border-left:1px solid #f1cdb8;padding:14px 18px 14px 24px;font-size:15.5px}
+.warn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--orange)}
+.cant div{position:relative;overflow:hidden;border-left:1px solid #d9e1e8;padding:14px 16px 14px 22px}.cant div::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--orange)}
+.ab-tile{position:relative;overflow:hidden;border-top:1px solid #d9e1e8;padding-top:20px}
+.panel:hover{box-shadow:0 4px 14px #16324f14}
+.kpi:hover,.ab-tile:hover,.cant div:hover,.flow div:hover{box-shadow:0 8px 20px #16324f1c}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpi{min-height:118px;padding:16px 14px 12px}.kpi b{font-size:30px!important}}
+
+/* ---- KPI tiles v4: fixed anatomy so every tile lines up ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:0 0 14px}
+.kpi{position:relative;overflow:hidden;display:grid;grid-template-rows:20px auto 14px 1fr;row-gap:0;padding:16px 18px 14px;min-height:0;background:#fff;border:1px solid #d9e1e8!important;border-radius:10px;box-shadow:none}
+.kpi::before{display:none!important}
+.kpi .kl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#3d4b58;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kl i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c,#0f8b8d)}
+.kpi b{margin:8px 0 6px!important;font-size:38px!important;line-height:1.05!important}
+.kpi .kbar{position:relative;height:6px;border-radius:3px;background:#e8edf1;overflow:hidden;align-self:center}
+.kpi .kbar u{position:absolute;left:0;top:0;bottom:0;background:var(--c,#0f8b8d);border-radius:3px;min-width:2px}
+.kpi .kbar s{position:absolute;top:0;bottom:0;background:#12304a55}
+.kpi span{margin-top:10px;padding-top:9px;border-top:1px solid #edf1f4;font-size:13.5px;line-height:1.4;color:#566371}
+.kpi:hover{box-shadow:0 6px 18px #16324f18}
+@media(max-width:700px){.kpi b{font-size:30px!important}}
+
+/* ---- HOME (landing) ---- */
+body.home{display:flex;flex-direction:column;min-height:100vh}body.home nav#tabs{order:-1}body.home .wrap{width:100%}body.home .live{display:none}body.home footer{width:100%}
+body.home header{position:relative;overflow:hidden;padding:0;background:linear-gradient(125deg,#10263d 0%,#16405c 55%,#1b7a80 120%)}
+.hero{position:relative;max-width:1180px;margin:0 auto;padding:54px 24px 92px}
+.hero canvas{position:absolute;right:-20px;top:0;height:100%;width:52%;opacity:.9;pointer-events:none}
+.hero .in{position:relative;max-width:640px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9fe3dc}
+.eyebrow::before{content:'';width:22px;height:2px;background:#9fe3dc}
+body.home header h1{font-size:54px;line-height:1.06;margin:14px 0 0;letter-spacing:-.02em}
+body.home header p.lede{margin:18px 0 0;font-size:18px;line-height:1.65;opacity:.9;max-width:560px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.cta button{font:600 15.5px/1 Inter,system-ui,sans-serif;padding:14px 22px;border-radius:10px;border:1px solid #ffffff55;background:transparent;color:#fff;cursor:pointer;transition:.18s}
+.cta button.pri{background:#fff;color:#12304a;border-color:#fff}.cta button:hover{transform:translateY(-1px);box-shadow:0 8px 20px #0004}
+.hmeta{margin-top:26px;font-size:13.5px;opacity:.75}
+.home-wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.hstats{position:relative;margin-top:-46px;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #d9e1e8;border-radius:14px;box-shadow:0 14px 34px #16324f22;overflow:hidden}
+.hstats div{padding:22px 24px;border-right:1px solid #e6ecf1}.hstats div:last-child{border:0}
+.hstats b{display:block;font:700 34px/1.05 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;color:#12304a}
+.hstats span{display:block;margin-top:6px;font-size:13.5px;color:#566371}
+.sec{margin:46px 0 0}.sec h2{margin:0;font-size:26px;font-weight:700;color:#12304a;letter-spacing:-.01em}.sec>p{margin:6px 0 0;color:#566371;font-size:16px;max-width:760px}
+.hcards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.hc{background:#fff;border:1px solid #d9e1e8;border-radius:14px;padding:22px 20px 18px;cursor:pointer;text-align:left;font:inherit;display:flex;flex-direction:column;gap:8px;transition:.2s;color:inherit}
+.hc:hover{transform:translateY(-3px);box-shadow:0 14px 28px #16324f1f;border-color:#b9d3d6}
+.hc .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#e6f4f4;color:#0b6f71}
+.hc:nth-child(2) .ic{background:#fdeee4;color:#c44a0a}.hc:nth-child(3) .ic{background:#e7f0f7;color:#245c82}.hc:nth-child(4) .ic{background:#f1ecf8;color:#5b3f8c}
+.hc h3{margin:6px 0 0;font-size:18px;color:#12304a}.hc p{margin:0;font-size:14.5px;line-height:1.55;color:#566371;flex:1}
+.hc em{font-style:normal;font-weight:700;font-size:14px;color:#0b6f71}
+.hmore{margin-top:12px;font-size:14.5px;color:#566371}.hmore a{color:#0b6f71;font-weight:600;cursor:pointer;margin-left:10px}
+.hfind{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.ff{background:#fff;border:1px solid #d9e1e8;border-radius:14px;padding:20px 20px 16px;display:flex;flex-direction:column}
+.ff small{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a8794}
+.ff h3{margin:6px 0 12px;font-size:19px;line-height:1.3;color:#12304a}
+.fr{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:10px;margin:7px 0;font-size:14px;color:#33414e}
+.fr .tr{position:relative;height:8px;border-radius:4px;background:#e8edf1;overflow:hidden}.fr .tr u{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.fr .tr s{position:absolute;top:0;bottom:0;background:#12304a55}
+.fr b{text-align:right;color:#12304a}
+.ff p{margin:12px 0 14px;font-size:14.5px;line-height:1.55;color:#4a5866;flex:1}
+.vd{display:inline-block;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:10px;align-self:flex-start}
+.vd.no{background:#eef1f4;color:#44525f}.vd.yes{background:#fde8d9;color:#a53d05}
+.ff button{align-self:flex-start;font:600 14px Inter,system-ui,sans-serif;color:#0b6f71;background:none;border:0;padding:0;cursor:pointer}
+.hband{margin-top:46px;background:#fff6f0;border:1px solid #f1cdb8;border-radius:14px;padding:24px 26px;display:grid;grid-template-columns:260px 1fr;gap:26px}
+.hband h2{margin:0;font-size:22px;color:#7a2f06}.hband ul{margin:0;padding-left:18px;font-size:15.5px;line-height:1.7;color:#3b2a20}
+.hflow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:18px}
+.hflow div{position:relative;background:#fff;border:1px solid #d9e1e8;padding:18px 18px 16px;font-size:14.5px;color:#4a5866;line-height:1.5}
+.hflow div:first-child{border-radius:14px 0 0 14px}.hflow div:last-child{border-radius:0 14px 14px 0}.hflow div+div{border-left:0}
+.hflow b{display:block;font-size:16px;color:#12304a;margin-bottom:4px}.hflow i{font-style:normal;font-size:12px;font-weight:700;color:#0b6f71;letter-spacing:.08em}
+.crumb{font-size:13.5px;color:#7a8794;margin:0 0 6px}.crumb a{color:#0b6f71;font-weight:600;cursor:pointer}
+@media(max-width:980px){.hcards{grid-template-columns:1fr 1fr}.hfind{grid-template-columns:1fr}.hstats{grid-template-columns:1fr 1fr}.hstats div:nth-child(2){border-right:0}.hstats div:nth-child(-n+2){border-bottom:1px solid #e6ecf1}.hband{grid-template-columns:1fr}.hflow{grid-template-columns:1fr 1fr}.hflow div{border-radius:0!important;border-left:1px solid #d9e1e8!important}}
+@media(max-width:620px){body.home header h1{font-size:36px}.hero{padding:36px 18px 80px}.hero canvas{width:100%;opacity:.35}.hcards,.hflow{grid-template-columns:1fr}.hstats b{font-size:26px}.home-wrap{padding:0 14px}.fr{grid-template-columns:96px 1fr 50px}}
+main{min-width:0}.panel{overflow-x:auto}table.res,.panel table{max-width:100%}table.res{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:620px){table.res td,table.res th{font-size:13.5px;padding:8px 8px}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr!important;gap:10px}.kpi{padding:12px 12px 10px}.kpi .kl{font-size:12px}.kpi b{font-size:26px!important;margin:6px 0 5px!important}.kpi span{font-size:12.5px;margin-top:8px;padding-top:7px}}
+#tabs{overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs button{flex:none;white-space:nowrap}
+</style></head><body>
+<header><h1>How often is a road crash serious?</h1><p>Explore 104,258 police-recorded injury crashes in Great Britain, 2023. Filter by road, weather, time and place, and see the share that were serious, with honest uncertainty. UK DfT STATS19 · Group 10, Yunnan University · Big Data Analytics &amp; Application</p></header>
+<nav id="tabs"></nav>
+<div class="wrap">
+<aside id="filters"><h3 id="fh">Filters <button class="btn" id="ftog" style="display:none;float:right">Show / hide</button></h3><div id="fctl"></div><div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="reset">Reset</button><button class="btn" id="share">Copy link</button><button class="btn" id="csv">Download CSV</button></div><p class="note" id="msg"></p></aside>
+<main id="main"></main></div>
+<footer><p style="margin:0 0 8px"><a href="../">← Back to the project explainer</a></p>Source: UK Department for Transport, STATS19 road safety open data (collision file 2023), Open Government Licence v3.0. Only crashes with a police-recorded injury are included. Shares are <b>severity given that a crash was recorded</b>, not the risk of crashing and not risk per mile. Intervals are Wilson 95%. Coordinates are rounded to about 11 m. Student project, not an official statistic. Page updated 9 Dec 2026. For the official data and guidance see the <a href="https://www.gov.uk/government/collections/road-accidents-and-safety-statistics" target="_blank" rel="noopener">UK road safety statistics collection</a>.</footer>
+<script>
+const FRAMED=(()=>{try{return window.self!==window.top}catch(e){return true}})();const $=s=>document.querySelector(s),SEV=['','Fatal','Serious','Slight'],COL={1:'#b3261e',2:'#f46a25',3:'#2a6f97'};
+let lastView=null,PREV={},MV=null;let D,N,F={},view='home',MEAS='serious';
+const hit=v=>MEAS=='ksi'?v<3:v==2,MN=()=>MEAS=='ksi'?'serious or fatal':'serious';
+const DIMS={surface:'Road surface',road_type:'Road type',speed:'Speed limit',light:'Light conditions',weather:'Weather',force:'Police force area',month:'Month',dow:'Day of week',hour:'Hour of day',veh:'Vehicles involved'};
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function labels(k){if(k=='month')return MONTHS;if(k=='dow')return DOW;if(k=='hour')return [...Array(24)].map((_,i)=>String(i).padStart(2,'0')+':00');if(k=='veh')return['1','2','3','4+'];return D.dict[k].labels}
+function col(k){return D.cols[k]}
+// Wilson 95% interval
+function wilson(k,n){if(!n)return[0,0,0];const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[p,Math.max(0,c-h),Math.min(1,c+h)]}
+const pc=x=>(100*x).toFixed(1)+'%',fmt=x=>x.toLocaleString('en-GB');
+function mask(skip){const sk=[].concat(skip||[]);const m=new Uint8Array(N).fill(1);for(const k in F){if(sk.includes(k))continue;const s=F[k],c=col(k);if(s==null)continue;for(let i=0;i<N;i++)if(m[i]&&c[i]!=s)m[i]=0}return m}
+function tally(m,dim){const L=labels(dim).length,n=new Array(L).fill(0),k=new Array(L).fill(0),c=col(dim),sv=col('sev');for(let i=0;i<N;i++)if(m[i]){n[c[i]-(dim=='month'?1:0)]++;if(hit(sv[i]))k[c[i]-(dim=='month'?1:0)]++}return{n,k}}
+function totals(m){let n=0,k=0,f=0;const sv=col('sev');for(let i=0;i<N;i++)if(m[i]){n++;if(hit(sv[i]))k++;if(sv[i]==1)f++}return{n,k,f}}
+// ---- filters
+function buildFilters(){const box=$('#fctl');box.innerHTML='<details open class="fg"><summary>Measure</summary><select id="f_meas"><option value="serious">Serious (project definition)</option><option value="ksi">Serious + fatal (KSI)</option></select></details>';$('#f_meas').value=MEAS;$('#f_meas').onchange=e=>{MEAS=e.target.value;render()};
+const G=[['When',['month','dow','hour']],['Road and conditions',['surface','road_type','speed','light','weather']],['Place',['force']],['Crash',['veh']]];
+for(const [gt,ks] of G){const d=document.createElement('details');d.className='fg';d.open=true;d.innerHTML=`<summary>${gt}</summary>`;for(const k of ks){const L=labels(k),s=document.createElement('select');s.id='f_'+k;s.innerHTML='<option value="">All</option>'+L.map((t,i)=>`<option value="${i+(k=='month'?1:0)}">${t}</option>`).join('');s.value=F[k]??'';s.onchange=()=>{F[k]=s.value===''?undefined:+s.value;if(F[k]==null)delete F[k];render()};const l=document.createElement('label');l.textContent=DIMS[k];d.append(l,s)}box.append(d)}}
+function rmF(k){delete F[k];syncFilters();render()}
+function resetF(){F={};syncFilters();render()}
+function chips(){const it=Object.keys(F).map(k=>`<button class="chip" onclick="rmF('${k}')" title="Remove this filter">${DIMS[k]}: <b>${labels(k)[F[k]-(k=='month'?1:0)]}</b> ✕</button>`);if(MEAS=='ksi')it.push('<span class="chip static">Measure: serious + fatal</span>');return `<div class="chips">${it.length?'<span class="chiplab">Active filters</span>'+it.join('')+'<button class="chip clear" onclick="resetF()">Clear all</button>':'<span class="chiplab">Showing all 104,258 crashes. Use the filters (left, or under the title on a phone) to narrow down.</span>'}</div>`}
+const PH={overview:['Dashboard','Pick filters on the left. The numbers, map and charts below all update together.'],map:['Crash map','Each dot is one crash. Zoom in for individual points, or hold Shift and drag to outline your own area.'],trend:['Trends over time','How the serious share changes by month, hour and weekday, and how two police areas compare with Great Britain.'],rank:['Rank police areas','Which police force areas have a higher or lower serious share, with intervals so you can see what is real.'],compare:['Compare two groups','Put any two groups side by side and see the gap, with a 95% interval and a plain-English verdict.'],data:['Data tables','The numbers behind every chart, as plain tables you can copy or download.']};
+function syncFilters(){const mm=$('#f_meas');if(mm)mm.value=MEAS;for(const k of Object.keys(DIMS)){const s=$('#f_'+k);if(s)s.value=F[k]??''}}
+$('#ftog').onclick=()=>$('#fctl').classList.toggle('closed');if(innerWidth<860)$('#fctl').classList.add('closed');
+$('#csv').onclick=csvDownload;if(FRAMED)$('#csv').textContent='Copy CSV';
+$('#reset').onclick=()=>{F={};syncFilters();render()};
+$('#share').onclick=()=>{try{navigator.clipboard.writeText(location.href).then(()=>{$('#msg').textContent=FRAMED?'Link copied (opens this page; filters are not stored in the link).':'Link copied. It stores your view and filters.'},()=>{$('#msg').textContent='Could not copy automatically. Copy the address from your browser.'})}catch(e){$('#msg').textContent='Could not copy automatically. Copy the address from your browser.'}};
+function hashSave(){if(FRAMED){try{history.replaceState(null,'','#'+view)}catch(e){}return}const p=new URLSearchParams();p.set('v',view);p.set('m',MEAS);for(const k in F)p.set(k,F[k]);history.replaceState(null,'','#'+p)}
+function hashLoad(){const h0=location.hash.slice(1);if(/^[a-z]+$/.test(h0)&&['home','overview','map','trend','rank','compare','data','about'].includes(h0))view=h0;const p=new URLSearchParams(h0);if(p.get('v'))view=p.get('v');if(p.get('m'))MEAS=p.get('m');F={};for(const k of Object.keys(DIMS))if(p.has(k)&&p.get(k)!=='')F[k]=+p.get(k)}
+// ---- chart rows
+function rows(items,overall,minN=100){const mx=Math.max(.35,...items.map(i=>i.hi||0));return items.map(i=>{const small=i.n<minN;const l=100*i.lo/mx,h=100*i.hi/mx;return`<div class="row ${small?'small':''} ${i.hl?'hl':''}"><div class="lab" title="${i.label}">${i.label}</div><div class="track"><div class="ov" style="left:${100*overall/mx}%"></div>${i.n?`<div class="ci" style="left:${l}%;width:${h-l}%"></div><div class="dot ${i.lo>overall?'hi':i.hi<overall?'lo':''}" style="left:${100*i.p/mx}%"></div>`:''}</div><div class="val">${i.n?pc(i.p)+' ('+pc(i.lo)+'–'+pc(i.hi)+')':'—'} · n=${fmt(i.n)}${small&&i.n?' ⚠':''}</div></div>`}).join('')}
+function chart(dim,title,sortBy){const m=mask(dim),T=totals(mask()),t=tally(m,dim),L=labels(dim);let it=L.map((lab,i)=>{const [p,lo,hi]=wilson(t.k[i],t.n[i]);return{label:lab,n:t.n[i],k:t.k[i],p,lo,hi}}).filter(x=>x.n>0||dim=='hour');if(sortBy)it.sort((a,b)=>b.p-a.p);const ov=totals(m);return`<div class="panel"><h2>${title}</h2><div class="note">Share ${MN()} · dashed line = ${pc(ov.n?ov.k/ov.n:0)} · ⚠ = fewer than 100 crashes</div>${rows(it,ov.n?ov.k/ov.n:0)}</div>`}
+function jump(d,a,b){F={};window._cd=d;window._ca=a;window._cb=b;view='compare';syncFilters();render();scrollTo(0,0)}
+
+// ---- trend line + heatmap + csv
+function lineChart(dim,title){const m=mask(dim),t=tally(m,dim),L=labels(dim),W=820,H=270,l=48,r=16,tp=16,b=34;const P=L.map((_,i)=>wilson(t.k[i],t.n[i]));const mx=Math.max(.3,...P.map((p,i)=>t.n[i]?p[2]:0))*1.05,nmx=Math.max(1,...t.n);const X=i=>l+(W-l-r)*(L.length==1?.5:i/(L.length-1)),Y=v=>tp+(H-tp-b)*(1-v/mx);
+const ok=P.map((_,i)=>t.n[i]>0);let band='',line='',dots='',bars='',xl='',yl='';
+const pts=P.map((p,i)=>ok[i]?[X(i),Y(p[0]),Y(p[1]),Y(p[2])]:null).filter(Boolean);
+if(pts.length>1){band=`<polygon class="bd" fill="#28a19733" points="${pts.map(p=>p[0]+','+p[3]).join(' ')} ${pts.slice().reverse().map(p=>p[0]+','+p[2]).join(' ')}"/>`;line=`<polyline class="ln" pathLength="1" fill="none" stroke="#16324F" stroke-width="2.5" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>`}
+P.forEach((p,i)=>{if(!ok[i])return;dots+=`<circle class="pt" style="animation-delay:${.3+i*.04}s;transform-box:fill-box;transform-origin:center" cx="${X(i)}" cy="${Y(p[0])}" r="4.5" fill="${t.n[i]<100?'#bbb':'#28a197'}" stroke="#16324F" stroke-width="2"><title>${L[i]}: ${pc(p[0])} (${pc(p[1])}–${pc(p[2])}), n=${fmt(t.n[i])}</title></circle>`;const bh=(H-tp-b)*.22*t.n[i]/nmx;bars+=`<rect x="${X(i)-9}" y="${H-b-bh}" width="18" height="${bh}" fill="#dde3e8"/>`});
+L.forEach((x,i)=>{if(L.length<=12||i%3==0)xl+=`<text x="${X(i)}" y="${H-12}" font-size="13" fill="#5b6670" text-anchor="middle">${x}</text>`});
+for(let v=0;v<=mx;v+=.1){yl+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef1f4"/><text x="${l-6}" y="${Y(v)+4}" font-size="12" fill="#5b6670" text-anchor="end">${Math.round(v*100)}%</text>`}
+const ov=totals(m),oy=Y(ov.n?ov.k/ov.n:0);
+return `<div class="panel"><h2>${title}</h2><div class="note">Line = share ${MN()}; green band = Wilson 95% interval; grey bars = number of crashes (relative); dashed = average (${pc(ov.n?ov.k/ov.n:0)}). Grey dot = fewer than 100 crashes.</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${yl}${bars}<line x1="${l}" x2="${W-r}" y1="${oy}" y2="${oy}" stroke="#f46a25" stroke-dasharray="5 4" stroke-width="2"/>${band}${line}${dots}${xl}</svg></div>`}
+function heatmap(){const m=mask('dow'),sv=col('sev'),dw=col('dow'),hr=col('hour'),n=[...Array(7)].map(()=>new Array(24).fill(0)),k=[...Array(7)].map(()=>new Array(24).fill(0));
+const m2=new Uint8Array(N);{const base=mask();for(let i=0;i<N;i++)m2[i]=base[i]}
+for(let i=0;i<N;i++){if(!m2[i]||hr[i]<0)continue;n[dw[i]][hr[i]]++;if(hit(sv[i]))k[dw[i]][hr[i]]++}
+const ov=totals(mask()),av=ov.n?ov.k/ov.n:.22;const cw=30,ch=30,l=44,t=24;let c='';
+for(let d=0;d<7;d++){c+=`<text x="${l-6}" y="${t+d*ch+20}" font-size="13" fill="#5b6670" text-anchor="end">${DOW[d]}</text>`;for(let h=0;h<24;h++){const nn=n[d][h],p=nn?k[d][h]/nn:0;let f='#eef1f4';if(nn>=30){const z=Math.max(-1,Math.min(1,(p-av)/.12));f=z>=0?`rgba(244,106,37,${.15+.85*z})`:`rgba(42,111,151,${.15+.85*-z})`}c+=`<rect class="hc" style="animation-delay:${(h*7+d)*5}ms" x="${l+h*cw}" y="${t+d*ch}" width="${cw-2}" height="${ch-2}" rx="3" fill="${f}"><title>${DOW[d]} ${String(h).padStart(2,'0')}:00 · ${nn?pc(p):'—'} · n=${nn}${nn<30?' (too few to colour)':''}</title></rect>`}}
+for(let h=0;h<24;h+=3)c+=`<text x="${l+h*cw+13}" y="14" font-size="12" fill="#5b6670" text-anchor="middle">${String(h).padStart(2,'0')}</text>`;
+return `<div class="panel"><h2>When are crashes more often serious?</h2><div class="note">Hour of day by weekday. Orange = higher ${MN()} share than average (${pc(av)}), blue = lower, pale grey = fewer than 30 crashes. Hover for numbers. Late-night cells are small, so read them cautiously.</div><svg viewBox="0 0 ${l+24*cw} ${t+7*ch+4}" style="width:100%;height:auto">${c}</svg></div>`}
+function csvDownload(){const m=mask();let out='dimension,group,crashes,serious_count,share,ci_low,ci_high,measure\n';for(const d of Object.keys(DIMS)){const t=tally(m,d),L=labels(d);L.forEach((x,i)=>{if(!t.n[i])return;const [p,lo,hi]=wilson(t.k[i],t.n[i]);out+=`"${DIMS[d]}","${x}",${t.n[i]},${t.k[i]},${p.toFixed(4)},${lo.toFixed(4)},${hi.toFixed(4)},${MEAS}\n`})}
+if(FRAMED){try{navigator.clipboard.writeText(out).then(()=>{$('#msg').textContent='CSV copied. Paste it into Excel or Google Sheets.'},()=>{$('#msg').textContent='Could not copy the CSV automatically.'})}catch(e){$('#msg').textContent='Could not copy the CSV automatically.'}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download='road_crash_explorer_current_view.csv';a.click()}
+
+function areaTrend(){const L=labels('force'),m=mask(['force','month']),sv=col('sev'),fc=col('force'),mo=col('month');const a=window._ta??L.indexOf('Metropolitan Police'),b=window._tb??L.indexOf('Greater Manchester');const T=[0,1,2].map(()=>({n:new Array(12).fill(0),k:new Array(12).fill(0)}));
+for(let i=0;i<N;i++){if(!m[i])continue;const j=mo[i]-1,h=hit(sv[i]);if(fc[i]==a){T[0].n[j]++;if(h)T[0].k[j]++}if(fc[i]==b){T[1].n[j]++;if(h)T[1].k[j]++}T[2].n[j]++;if(h)T[2].k[j]++}
+const W=820,H=290,l=48,r=16,tp=16,bt=34,cols=['#f46a25','#2a6f97','#16324F'],names=[L[a],L[b],'Great Britain'];const P=T.map(t=>t.n.map((n,j)=>wilson(t.k[j],n)));let mx=.35;P.forEach((p,q)=>p.forEach((v,j)=>{if(T[q].n[j])mx=Math.max(mx,v[2])}));mx*=1.05;
+const X=i=>l+(W-l-r)*i/11,Y=v=>tp+(H-tp-bt)*(1-v/mx);let g='',body='';for(let v=0;v<=mx;v+=.1)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef1f4"/><text x="${l-6}" y="${Y(v)+4}" font-size="12" fill="#5b6670" text-anchor="end">${Math.round(v*100)}%</text>`;
+MONTHS.forEach((x,i)=>g+=`<text x="${X(i)}" y="${H-12}" font-size="13" fill="#5b6670" text-anchor="middle">${x}</text>`);
+[0,1,2].forEach(q=>{const pts=P[q].map((v,j)=>T[q].n[j]?[X(j),Y(v[0]),Y(v[1]),Y(v[2]),j]:null).filter(Boolean);if(pts.length>1){if(q<2)body+=`<polygon class="bd" fill="${cols[q]}22" points="${pts.map(p=>p[0]+','+p[3]).join(' ')} ${pts.slice().reverse().map(p=>p[0]+','+p[2]).join(' ')}"/>`;body+=`<polyline class="ln" pathLength="1" fill="none" stroke="${cols[q]}" stroke-width="${q==2?2:2.8}" ${q==2?'stroke-dasharray="1"':''} points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>`}
+if(q<2)pts.forEach(p=>body+=`<circle class="pt" style="animation-delay:${.3+p[4]*.04}s;transform-box:fill-box;transform-origin:center" cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${cols[q]}" stroke="#fff" stroke-width="1.5"><title>${names[q]} ${MONTHS[p[4]]}: ${pc(P[q][p[4]][0])} (${pc(P[q][p[4]][1])}–${pc(P[q][p[4]][2])}), n=${T[q].n[p[4]]}</title></circle>`)});
+const tot=T.map(t=>t.n.reduce((x,y)=>x+y,0)),sh=T.map(t=>{const n=t.n.reduce((x,y)=>x+y,0),k=t.k.reduce((x,y)=>x+y,0);return n?pc(k/n):'—'});
+const opt=sel=>L.map((x,i)=>`<option value="${i}" ${i==sel?'selected':''}>${x}</option>`).join('');
+return`<div class="panel"><h2>Compare two police areas with Great Britain</h2><div class="note">Monthly ${MN()} share for two areas against the national line. Bands are Wilson 95% intervals; they are wide where an area has few crashes in a month, so wiggles are often noise.</div><p><span class="sw" style="background:#f46a25"></span><select class="sel2" id="ta">${opt(a)}</select> &nbsp; <span class="sw" style="background:#2a6f97"></span><select class="sel2" id="tb">${opt(b)}</select> &nbsp; <span class="sw" style="background:#16324F"></span>Great Britain</p><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}${body}</svg><div class="note">Year totals: ${names[0]} ${sh[0]} (n=${fmt(tot[0])}) · ${names[1]} ${sh[1]} (n=${fmt(tot[1])}) · Great Britain ${sh[2]} (n=${fmt(tot[2])})</div></div>`}
+function dataTables(){const m=mask();let out='';for(const d of ['surface','road_type','speed','light','weather','month','dow','hour','veh','force']){const t=tally(m,d),L=labels(d);let r='';L.forEach((x,i)=>{if(!t.n[i])return;const [p,lo,hi]=wilson(t.k[i],t.n[i]);r+=`<tr><td>${x}</td><td>${fmt(t.n[i])}</td><td>${fmt(t.k[i])}</td><td>${pc(p)}</td><td>${pc(lo)} – ${pc(hi)}</td></tr>`});out+=`<table class="dt"><caption>${DIMS[d]}</caption><tr><th>Group</th><th>Crashes</th><th>${MN()}</th><th>Share</th><th>95% interval</th></tr>${r}</table>`}return out}
+function dataView(){return `<div class="panel"><h2>Text version of the data</h2><div class="note">Every table behind the charts, for the current filters, in plain text for screen readers and copying. <button class="btn" onclick="csvDownload()">Download CSV</button></div>${dataTables()}</div>`}
+// ---- views
+const V={};
+V.overview=()=>{const T=totals(mask()),[p,lo,hi]=wilson(T.k,T.n);return`<div class="kpis"><div class="kpi" style="--c:#0f8b8d"><div class="kl"><i></i>Injury crashes</div><b>${fmt(T.n)}</b><div class="kbar"><u style="width:100%"></u></div><span>in the current filter</span></div><div class="kpi" style="--c:#e8590c"><div class="kl"><i></i>${MEAS=='ksi'?'Serious + fatal share':'Serious share'}</div><b>${T.n?pc(p):'—'}</b><div class="kbar"><u style="width:${100*p}%"></u><s style="left:${100*lo}%;width:${100*(hi-lo)}%"></s></div><span>95% CI ${T.n?pc(lo)+'–'+pc(hi):'—'}</span></div><div class="kpi" style="--c:#2a6f97"><div class="kl"><i></i>${MEAS=='ksi'?'Serious + fatal':'Serious crashes'}</div><b>${fmt(T.k)}</b><div class="kbar"><u style="width:${T.n?100*T.k/T.n:0}%"></u></div><span>${T.n?pc(T.k/T.n):'—'} of crashes</span></div><div class="kpi" style="--c:#b3261e"><div class="kl"><i></i>Fatal crashes</div><b>${fmt(T.f)}</b><div class="kbar"><u style="width:${T.n?100*T.f/T.n:0}%"></u></div><span>${T.n?pc(T.f/T.n):'—'} of crashes</span></div></div>
+<div class="warn"><b>Read this first.</b> These are shares among crashes that already happened and were recorded by police. A higher share on one road type does not mean that road is more dangerous per journey; it means that when a crash happens there, it is more often serious. Exposure (traffic) is not in this data.</div>
+<div class="step"><div><b>1</b>Choose filters on the left (or click the map).</div><div><b>2</b>Read the dot = share, line = 95% interval, dashed = average.</div><div><b>3</b>Open Trend, Rank or Compare to dig deeper.</div></div><div class="panel" style="padding:0;overflow:hidden;margin-top:12px">${V.map()}</div><div class="panel"><h2>Two questions from our project</h2><p class="note">One click opens the comparison. Project result: wet vs dry is <b>not clearly different</b> (+0.55 pp, 95% interval crosses zero); single vs dual carriageway <b>is clearly different</b> (+3.24 pp). Orange or blue dots below compare each group with the all-crash average, which is a different question from wet vs dry.</p><button class="btn" onclick="jump('surface',2,1)">Wet vs dry road surface</button> <button class="btn" onclick="jump('road_type',3,2)">Single vs dual carriageway</button></div><div class="panel"><h2>How to read the charts</h2><p class="note">Dot = share of crashes that were ${MN()} · line = Wilson 95% interval · dashed line = average of the current filter · orange dot = clearly above it, blue = clearly below, teal = not clearly different · ⚠ = fewer than 100 crashes.</p></div><div class="grid2">${chart('road_type','By road type')}${chart('surface','By road surface')}${chart('speed','By speed limit')}${chart('light','By light conditions')}</div>${chart('hour','By hour of day')}`};
+V.data=dataView;
+const HERO=`<div class="hero"><canvas id="hc"></canvas><div class="in"><span class="eyebrow">UK road safety · STATS19 · 2023</span><h1>How often is a road crash serious?</h1><p class="lede">An open explorer for 104,258 police-recorded injury crashes in Great Britain. Filter by road, weather, time and place, and see the share that were serious, with the uncertainty shown.</p><div class="cta"><button class="pri" onclick="go('overview')">Explore the dashboard</button><button onclick="go('compare')">Compare two groups</button></div><div class="hmeta">Group 10 · Yunnan University · Big Data Analytics &amp; Application</div></div></div>`;
+function heroMap(){const cv=document.getElementById('hc');if(!cv)return;const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;const g=cv.getContext('2d');g.scale(dp,dp);const cs=Math.cos(54.5*Math.PI/180),uw=(1.9+8.5-0)*cs-(-7.7+8.5)*cs,vh=61-49.8-(61-60.9);const sc=Math.min(r.width*0.9/uw/1.0,r.height*0.92/(11.2-0.1));const ox=r.width/2-sc*((-3+8.5)*cs),oy=r.height/2-sc*((61-55.2));const la=D.cols.lat,lo=D.cols.lon;g.globalCompositeOperation='lighter';g.fillStyle='rgba(150,225,215,0.11)';for(let i=0;i<N;i++){if(la[i]<0)continue;const x=ox+sc*(((-8+lo[i]/1e4)+8.5)*cs),y=oy+sc*(61-(49+la[i]/1e4));g.fillRect(x,y,1.6,1.6)}}
+const HEADER0=document.querySelector('header').innerHTML;
+const go=v=>{view=v;render();scrollTo(0,0)};
+const jumpS=(d,a,b)=>{MEAS='serious';jump(d,a,b)};
+function fixedShare(dim,idx){const c=col(dim),sv=col('sev');let n=0,k=0;for(let i=0;i<N;i++)if(c[i]===idx){n++;if(sv[i]==2)k++}return[n,k]}
+function findRow(dim,ia,ib,la,lb){const[na,ka]=fixedShare(dim,ia),[nb,kb]=fixedShare(dim,ib),A=wilson(ka,na),B=wilson(kb,nb);const d=A[0]-B[0],se=Math.sqrt(A[0]*(1-A[0])/na+B[0]*(1-B[0])/nb),lo=d-1.96*se,hi=d+1.96*se;const row=(l,w,n)=>`<div class="fr"><span>${l}</span><div class="tr"><u style="width:${100*w[0]/0.5}%;background:#e8590c"></u><s style="left:${100*w[1]/0.5}%;width:${100*(w[2]-w[1])/0.5}%"></s></div><b>${pc(w[0])}</b></div>`;return{html:row(la,A,na)+row(lb,B,nb),d,lo,hi,clear:lo>0||hi<0,na,nb}}
+const ICON={dash:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',map:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',cmp:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>',tr:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg>'};
+V.home=()=>{const T=totals(new Uint8Array(N).fill(1)),sv=col('sev');let s2=0,s1=0;for(let i=0;i<N;i++){if(sv[i]==2)s2++;else if(sv[i]==1)s1++}const[p,lo,hi]=wilson(s2,N);
+const sl=labels('surface'),rl=labels('road_type');const wet=findRow('surface',sl.indexOf('Wet or damp'),sl.indexOf('Dry'),'Wet or damp road','Dry road');const rt=findRow('road_type',rl.indexOf('Single carriageway'),rl.indexOf('Dual carriageway'),'Single carriageway','Dual carriageway');
+const t=tally((()=>{const m=new Uint8Array(N).fill(1);return m})(),'force');const FL=labels('force');let best=null,worst=null;{const k2=new Array(FL.length).fill(0),c=col('force');for(let i=0;i<N;i++)if(sv[i]==2)k2[c[i]]++;FL.forEach((l,i)=>{if(t.n[i]>=1000){const q=k2[i]/t.n[i];if(!best||q>best.q)best={l,q,n:t.n[i]};if(!worst||q<worst.q)worst={l,q,n:t.n[i]}}})}
+const pp=x=>(x>=0?'+':'−')+Math.abs(100*x).toFixed(2)+' pp';
+return `<div class="home-wrap"><div class="hstats"><div><b>${fmt(N)}</b><span>police-recorded injury crashes, Great Britain 2023</span></div><div><b>${pc(p)}</b><span>were serious (95% interval ${pc(lo)}–${pc(hi)})</span></div><div><b>${fmt(s1)}</b><span>were fatal (${pc(s1/N)} of crashes)</span></div><div><b>${FL.length}</b><span>police force areas you can compare</span></div></div>
+<section class="sec"><h2>Start exploring</h2><p>Four ways in. Every one uses the same filters and the same honest uncertainty.</p><div class="hcards">
+<button class="hc" onclick="go('overview')"><span class="ic">${ICON.dash}</span><h3>Dashboard</h3><p>Headline numbers, the map and the main charts, all updating as you filter by road, weather, time and place.</p><em>Open dashboard →</em></button>
+<button class="hc" onclick="go('map')"><span class="ic">${ICON.map}</span><h3>Crash map</h3><p>Every crash with a location. Zoom from density to single points, or Shift-drag to outline your own area.</p><em>Open map →</em></button>
+<button class="hc" onclick="go('compare')"><span class="ic">${ICON.cmp}</span><h3>Compare two groups</h3><p>Wet vs dry, single vs dual, any two. You get the gap, its 95% interval and a plain-English verdict.</p><em>Open compare →</em></button>
+<button class="hc" onclick="go('trend')"><span class="ic">${ICON.tr}</span><h3>Trends</h3><p>How the serious share moves by month, hour of day and weekday, with a heatmap of hour against day.</p><em>Open trends →</em></button></div>
+<div class="hmore">Also:<a onclick="go('rank')">Rank police areas</a><a onclick="go('data')">Data tables &amp; CSV</a><a onclick="go('about')">About &amp; help</a></div></section>
+<section class="sec"><h2>What the data say</h2><p>Three questions from our Spark analysis, recomputed live from the same 104,258 crashes. Bars show the share that were serious.</p><div class="hfind">
+<div class="ff"><small>Road surface</small><h3>Wet roads vs dry roads</h3>${wet.html}<p>Difference ${pp(wet.d)} (95% interval ${pp(wet.lo)} to ${pp(wet.hi)}).</p><span class="vd ${wet.clear?'yes':'no'}">${wet.clear?'Clear difference':'Not clearly different'}</span><button onclick="jumpS('surface',${sl.indexOf('Wet or damp')},${sl.indexOf('Dry')})">See the comparison →</button></div>
+<div class="ff"><small>Road type</small><h3>Single vs dual carriageway</h3>${rt.html}<p>Difference ${pp(rt.d)} (95% interval ${pp(rt.lo)} to ${pp(rt.hi)}).</p><span class="vd ${rt.clear?'yes':'no'}">${rt.clear?'Clear difference':'Not clearly different'}</span><button onclick="jumpS('road_type',${rl.indexOf('Single carriageway')},${rl.indexOf('Dual carriageway')})">See the comparison →</button></div>
+<div class="ff"><small>Place</small><h3>Police areas differ a lot</h3><div class="fr"><span>Lowest</span><div class="tr"><u style="width:${100*worst.q/0.5}%;background:#2a6f97"></u></div><b>${pc(worst.q)}</b></div><div class="fr"><span>Highest</span><div class="tr"><u style="width:${100*best.q/0.5}%;background:#e8590c"></u></div><b>${pc(best.q)}</b></div><p>${worst.l} (n=${fmt(worst.n)}) vs ${best.l} (n=${fmt(best.n)}), areas with 1,000+ crashes. Part of this gap may reflect how forces record severity; this data cannot separate that out.</p><button onclick="go('rank')">Rank all areas →</button></div></div></section>
+<section class="hband"><div><h2>Read this before you quote a number</h2></div><ul><li>These are shares <b>among crashes that were already recorded</b>. A higher share on a road type does not mean that road is riskier per journey; traffic volume is not in this data.</li><li>One year (2023) only, injury crashes only. Slight injuries are recorded less completely than serious ones.</li><li>Our prediction models were weak (ROC-AUC about 0.62 to 0.64), so road surface and road type alone do not tell you whether a crash will be serious.</li></ul></section>
+<section class="sec"><h2>How it was made</h2><div class="hflow"><div><i>1 · DATA</i><b>UK DfT STATS19</b>Collision file for 2023, Open Government Licence v3.0.</div><div><i>2 · BIG DATA</i><b>Apache Spark</b>Group-by tables, tests and classifiers run on the full file.</div><div><i>3 · STATISTICS</i><b>Wilson 95% intervals</b>Every share shows its uncertainty; small groups are flagged.</div><div><i>4 · THIS PAGE</i><b>Static and open</b>Runs in your browser; no tracking, no map tiles, no server.</div></div></section></div>`};
+
+V.trend=()=>`${lineChart('month','Share by month, 2023')}${lineChart('hour','Share by hour of day')}${areaTrend()}${heatmap()}${chart('dow','By day of week')}${chart('veh','By number of vehicles involved')}`;
+V.rank=()=>{const m=mask('force'),t=tally(m,'force'),L=labels('force');let it=L.map((lab,i)=>{const [p,lo,hi]=wilson(t.k[i],t.n[i]);return{label:lab,n:t.n[i],k:t.k[i],p,lo,hi,hl:F.force===i}}).filter(x=>x.n>0).sort((a,b)=>b.p-a.p);const ov=totals(m);const pos=it.findIndex(x=>x.hl);
+const msg=pos>=0?`<div class="warn" style="border-color:var(--teal);background:#eaf7f5"><b>${it[pos].label}</b> ranks <b>#${pos+1} of ${it.length}</b> police force areas by ${MN()} share (${pc(it[pos].p)}, 95% ${pc(it[pos].lo)}–${pc(it[pos].hi)}, n=${fmt(it[pos].n)}). Areas whose intervals overlap are not clearly different from each other.</div>`:`<div class="note" style="margin:8px 0">Pick a <b>Police force area</b> in the filters to highlight where it ranks.</div>`;
+return`<div class="panel"><h2>Police force areas ranked by ${MN()} share</h2><div class="note">Police force area is the finest region in this file. Areas differ in how police record severity, so rank order is a prompt for questions, not a verdict. Wide intervals or ⚠ mean the order is uncertain.</div>${msg}${rows(it,ov.n?ov.k/ov.n:0)}</div>`};
+V.compare=()=>{if((window._ca??0)>=labels(window._cd||'road_type').length)window._ca=0;if((window._cb??1)>=labels(window._cd||'road_type').length)window._cb=1;const dims=['surface','road_type','speed','light','weather','force','month','dow','hour','veh'];const cd=window._cd||'road_type',L=labels(cd);const a=window._ca??(cd=='road_type'?3:0),b=window._cb??(cd=='road_type'?2:1);const m=mask(cd),c=col(cd),sv=col('sev'),off=cd=='month'?1:0;const cnt=v=>{let n=0,k=0;for(let i=0;i<N;i++)if(m[i]&&c[i]-off==v){n++;if(hit(sv[i]))k++}return[n,k]};const[na,ka]=cnt(a),[nb,kb]=cnt(b),A=wilson(ka,na),B=wilson(kb,nb);const diff=A[0]-B[0],se=Math.sqrt(A[0]*(1-A[0])/Math.max(na,1)+B[0]*(1-B[0])/Math.max(nb,1)),lo=diff-1.96*se,hi=diff+1.96*se,clear=lo>0||hi<0;
+const opt=(sel)=>L.map((t,i)=>`<option value="${i}" ${i==sel?'selected':''}>${t}</option>`).join('');
+return`<div class="panel"><h2>Compare two groups</h2><div class="note">Other filters on the left still apply. Quick starts:</div><div class="seg"><button class="btn" onclick="jump('surface',2,1)">Wet vs dry</button><button class="btn" onclick="jump('road_type',3,2)">Single vs dual carriageway</button><button class="btn" onclick="jump('force',labels('force').indexOf('Metropolitan Police'),labels('force').indexOf('Greater Manchester'))">Two police areas</button><button class="btn" onclick="jump('month',0,6)">Two periods: Jan vs Jul</button><button class="btn" onclick="jump('light',0,1)">Day vs dark (lit)</button></div><p><select id="cdim">${dims.map(d=>`<option value="${d}" ${d==cd?'selected':''}>${DIMS[d]}</option>`).join('')}</select> <select id="ca">${opt(a)}</select> vs <select id="cb">${opt(b)}</select> <button class="btn" id="cswap">Swap</button></p>
+<div class="kpis"><div class="kpi" style="--c:#e8590c"><div class="kl"><i></i>A · ${L[a]}</div><b>${na?pc(A[0]):'—'}</b><div class="kbar"><u style="width:${100*A[0]}%"></u><s style="left:${100*A[1]}%;width:${100*(A[2]-A[1])}%"></s></div><span>n=${fmt(na)} · 95% CI ${pc(A[1])}–${pc(A[2])}</span></div><div class="kpi" style="--c:#2a6f97"><div class="kl"><i></i>B · ${L[b]}</div><b>${nb?pc(B[0]):'—'}</b><div class="kbar"><u style="width:${100*B[0]}%"></u><s style="left:${100*B[1]}%;width:${100*(B[2]-B[1])}%"></s></div><span>n=${fmt(nb)} · 95% CI ${pc(B[1])}–${pc(B[2])}</span></div><div class="kpi" style="--c:#0f8b8d"><div class="kl"><i></i>Difference (A − B)</div><b>${diff>=0?'+':''}${(100*diff).toFixed(2)} pp</b><div class="kbar"></div><span>95% interval ${(100*lo).toFixed(2)} to ${(100*hi).toFixed(2)} pp</span></div></div>
+<div class="warn">${na<30||nb<30?'One group has fewer than 30 crashes, so this comparison is not reliable.':clear?'The interval excludes zero: the gap is larger than chance alone would usually produce, in this data. It is still not a cause.':'The interval includes zero: no clear difference in this data.'} These are raw, unadjusted shares.</div></div>`};
+V.about=()=>`<div class="ab-hero"><h2>Why this page exists</h2><p>When a road crash happens, how often is it a serious one, and does the road surface or road type change that? We analysed every police-recorded injury crash in Great Britain in 2023 with Apache Spark, then built this explorer so anyone can check the answer themselves, with the uncertainty shown.</p></div>
+<div class="ab-tiles"><div class="ab-tile"><small>Data</small><b>104,258</b><span>injury crashes, STATS19 2023, UK Department for Transport</span></div><div class="ab-tile"><small>Headline</small><b>22.48%</b><span>were serious (23,438). 1,522 more were fatal and are counted separately.</span></div><div class="ab-tile"><small>Method</small><b>Spark 3.5</b><span>cleaning, proportions with Wilson intervals, logistic regression, classifiers</span></div><div class="ab-tile"><small>Licence</small><b>OGL v3.0</b><span>Open Government Licence, free to reuse with attribution</span></div></div>
+<h3 class="ab-h">What we found</h3><p class="ab-sub">Raw shares of serious crashes, every crash in each group, with 95% Wilson intervals.</p>
+<table class="res"><tr><th>Question</th><th>Group A</th><th>Group B</th><th>Gap</th><th>Verdict</th></tr>
+<tr><td>Road surface</td><td>Wet or damp 23.30%</td><td>Dry 22.75%</td><td>+0.55 pp</td><td><span class="pill n">no clear difference</span></td></tr>
+<tr><td>Road type</td><td>Single carriageway 24.15% (n=75,685)</td><td>Dual carriageway 20.91% (n=15,412)</td><td>+3.24 pp</td><td><span class="pill y">clear difference</span></td></tr></table>
+<p class="note" style="margin-top:8px">After adjusting for other factors in logistic regression, the dual-carriageway odds ratio is 0.808 and the wet-road odds ratio is 0.957 (p = 0.0142, above our Bonferroni limit of 0.0125). Our model explains very little (McFadden R² = 0.009). Use the Compare tab to reproduce the raw numbers.</p>
+<h3 class="ab-h">Can we predict which crash will be serious?</h3><p class="ab-sub">Only weakly. On a held-out test set of 20,739 crashes, our best model (gradient-boosted trees) reached ROC-AUC 0.638, against 0.618 for a single decision tree. Logistic regression, random forest, naive Bayes and nearest neighbours all landed between 0.62 and 0.64. The limit is the data: nine coarse categories describe a crash too thinly to separate serious from slight.</p>
+<h3 class="ab-h">How it was built</h3><p class="ab-sub">Every number on this page comes from the same cleaned data and definitions as the notebook.</p>
+<div class="flow"><div><b>1 · RAW</b><span>DfT collision file 2023, checked by SHA-256</span></div><div><b>2 · CLEAN</b><span>dedupe, decode labels, flag serious (severity 2)</span></div><div><b>3 · SPARK</b><span>counts, shares, regression, 6 classifiers</span></div><div><b>4 · EXPLORER</b><span>compact JSON, drawn in your browser, no server</span></div></div>
+<h3 class="ab-h">What this cannot tell you</h3><p class="ab-sub">Please read these before quoting any number.</p>
+<div class="cant"><div><b>It is not risk.</b><span>There is no traffic or distance data, so nothing here says how dangerous a road is per mile or per trip.</span></div><div><b>Only recorded injury crashes.</b><span>Damage-only and unreported crashes are missing, so every share is severity given a recorded crash.</span></div><div><b>Severity is recorded differently.</b><span>Police forces differ in practice and practices changed over time, so area differences may partly reflect recording.</span></div><div><b>One year only.</b><span>2023 alone shows no trends. Small groups have wide intervals, flagged with ⚠.</span></div><div><b>Unknown categories look mild.</b><span>Crashes with an unknown or missing surface or road type have much lower shares (about 5–10%), likely from less complete recording.</span></div><div><b>Vehicles are known after the fact.</b><span>Number of vehicles describes a crash that happened; it cannot be used to forecast one.</span></div></div>
+<h3 class="ab-h">Using the explorer</h3>
+<div class="panel" style="margin-top:6px"><ul style="margin:0;padding-left:20px"><li><b>Overview:</b> numbers, map and charts that follow your filters.</li><li><b>Map:</b> every crash as a dot (red fatal, orange serious, blue slight). Scroll to zoom, drag to pan. It draws only our points, so it works without internet.</li><li><b>Trend:</b> monthly and hourly lines with confidence bands, and an hour-by-weekday heatmap.</li><li><b>Rank:</b> police force areas, with intervals so you can see which differences are real.</li><li><b>Compare:</b> any two groups head to head. <b>Copy link</b> saves your view; <b>Download CSV</b> exports the tables.</li></ul></div>
+<div class="ab-foot"><b>Source and integrity.</b> UK Department for Transport, road safety data, collision file 2023 (${D.meta.rows.toLocaleString('en-GB')} rows). Source file SHA-256 <code style="word-break:break-all">${D.meta.raw_sha256}</code>. Licence: ${D.meta.licence}. This is a university course project by Group 10, Yunnan University (Big Data Analytics &amp; Application), not an official statistic and not safety advice.</div>`;
+
+function countUps(){document.querySelectorAll('.kpi b').forEach((el,i)=>{const t=el.textContent.trim();if(!/^[\d,]+(\.\d+)?%?$/.test(t))return;const pct=t.endsWith('%'),to=parseFloat(t.replace(/[,%]/g,'')),dec=pct&&t.includes('.')?1:0,from=PREV[view+i]??0;PREV[view+i]=to;if(from===to)return;const t0=performance.now(),dur=700;const f=x=>pct?x.toFixed(dec)+'%':Math.round(x).toLocaleString('en-GB');const tick=n=>{const k=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(tick);else el.textContent=t};requestAnimationFrame(tick)})}
+function reveal(){const t0=performance.now(),dur=900;const tick=n=>{if(!$('#cv'))return;const k=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-k,2);drawMap(e,k<1?3:1);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function flash(){const e=$('#stats');if(!e)return;e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),350)}
+let anim=0;function animateTo(T,ms=260){const A={x:M.x,y:M.y,s:M.s},t0=performance.now(),id=++anim;const tick=n=>{if(id!==anim||!$('#cv'))return;const k=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-k,3);M.x=A.x+(T.x-A.x)*e;M.y=A.y+(T.y-A.y)*e;M.s=A.s+(T.s-A.s)*e;drawMap(1,k<1?3:1);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+
+function updateSel(){const el=$('#sel');if(!el)return;if(!SEL){el.style.display='none';return}const m=mask(),sv=col('sev'),la=D.cols.lat,lo=D.cols.lon,cs=Math.cos(54.5*Math.PI/180);let n=0,k=0,f=0;for(let i=0;i<N;i++){if(!m[i]||la[i]<0)continue;const u=((-8+lo[i]/1e4)+8.5)*cs,v=61-(49+la[i]/1e4);if(u<SEL.u0||u>SEL.u1||v<SEL.v0||v>SEL.v1)continue;n++;if(hit(sv[i]))k++;if(sv[i]==1)f++}
+const A=totals(m),ov=A.n?A.k/A.n:0,[p,l,h]=wilson(k,n);const verdict=n<30?'Fewer than 30 crashes: too few to judge.':l>ov?'Clearly higher than the national share.':h<ov?'Clearly lower than the national share.':'Not clearly different from the national share.';
+el.style.display='block';el.innerHTML=`<b>Your outlined area</b><br>${fmt(n)} crashes · ${n?pc(p):'—'} ${MN()} (95% ${n?pc(l)+'–'+pc(h):'—'})<br>${fmt(f)} fatal · national share ${pc(ov)}<br><span style="color:${n<30?'#9a3a10':'#16324F'}">${verdict}</span><br><button class="btn" id="selx" style="margin-top:6px">Clear outline</button>`;$('#selx').onclick=()=>{SEL=null;drawMap()}}
+// ---- map
+let M={x:0,y:0,s:1,ready:false},sevOn={1:1,2:1,3:1},MODE='auto',SEL=null;
+const lat=i=>49+D.cols.lat[i]/1e4,lon=i=>-8+D.cols.lon[i]/1e4;
+function proj(i){const la=lat(i),lo=lon(i);return[(lo+8.5)*Math.cos(54.5*Math.PI/180),61-la]}
+V.map=()=>`<div id="mapbox"><canvas id="cv"></canvas><div id="stats"></div><select id="mm" class="btn"><option value="auto">View: auto (density → points)</option><option value="points">View: points</option><option value="heat">View: density</option></select><div id="sel"></div><div id="legend"><label><input type="checkbox" data-s="1" ${sevOn[1]?'checked':''}><i style="background:${COL[1]}"></i>Fatal</label> &nbsp;<label><input type="checkbox" data-s="2" ${sevOn[2]?'checked':''}><i style="background:${COL[2]}"></i>Serious</label> &nbsp;<label><input type="checkbox" data-s="3" ${sevOn[3]?'checked':''}><i style="background:${COL[3]}"></i>Slight</label></div><div id="tip"></div><div style="position:absolute;right:10px;top:46px;display:grid;gap:4px"><button class="btn" id="zi">+</button><button class="btn" id="zo">−</button><button class="btn" id="zr">⟲</button></div></div><p class="note">Points are crash locations rounded to about 11 m; 12 crashes have no coordinates and are not drawn. Zoomed out, the map shows crash density; zoom in for individual points. <b>Hold Shift and drag</b> to outline your own area and see its numbers.</p>`;
+function drawMap(alpha=1,step=1){const cv=$('#cv');if(!cv)return;const box=cv.parentElement,w=box.clientWidth,h=box.clientHeight,r=devicePixelRatio||1;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);g.clearRect(0,0,w,h);
+if(!M.ready){const sc=Math.min(w/(10.5*Math.cos(54.5*Math.PI/180)),h/12.5);M={s:sc,s0:sc,x:w/2-sc*3.2,y:h/2-sc*5.5,ready:true}}
+const m=mask(),sv=col('sev'),la=D.cols.lat,lo=D.cols.lon,cs=Math.cos(54.5*Math.PI/180);let shown=0,ser=0;const z=Math.max(1.2,Math.min(5,M.s/30));
+const useHeat=MODE=='heat'||(MODE=='auto'&&M.s<M.s0*2.2);
+if(useHeat){const cell=7,gw=Math.ceil(w/cell)+1,G=new Float32Array(gw*(Math.ceil(h/cell)+1));for(let i=0;i<N;i+=step){if(!m[i]||la[i]<0||!sevOn[sv[i]])continue;const x=M.x+M.s*(((-8+lo[i]/1e4)+8.5)*cs),y=M.y+M.s*(61-(49+la[i]/1e4));if(x<0||y<0||x>=w||y>=h)continue;G[((y/cell)|0)*gw+((x/cell)|0)]+=sv[i]==1?3:1}let mxv=0;for(const v of G)if(v>mxv)mxv=v;const lm=Math.log(1+mxv)||1;for(let j=0;j<G.length;j++){const v=G[j];if(!v)continue;const tt=Math.pow(v/mxv,.38);g.fillStyle=`hsl(${210-200*tt},85%,${52-12*tt}%)`;g.globalAlpha=(.4+.6*tt)*alpha;g.fillRect((j%gw)*cell,((j/gw)|0)*cell,cell-.6,cell-.6)}g.globalAlpha=1}
+for(const s of (useHeat?[]:[3,2,1])){if(!sevOn[s])continue;g.fillStyle=COL[s];g.globalAlpha=(s==3?.5:.85)*alpha;for(let i=0;i<N;i+=step){if(!m[i]||sv[i]!=s||la[i]<0)continue;const x=M.x+M.s*(((-8+lo[i]/1e4)+8.5)*cs),y=M.y+M.s*(61-(49+la[i]/1e4));if(x<-5||y<-5||x>w+5||y>h+5)continue;g.fillRect(x,y,z,z);shown++}}
+g.globalAlpha=1;if(SEL){const x0=M.x+M.s*SEL.u0,x1=M.x+M.s*SEL.u1,y0=M.y+M.s*SEL.v0,y1=M.y+M.s*SEL.v1;g.fillStyle='rgba(40,161,151,.14)';g.strokeStyle='#16324F';g.lineWidth=2;g.setLineDash([6,4]);g.fillRect(x0,y0,x1-x0,y1-y0);g.strokeRect(x0,y0,x1-x0,y1-y0);g.setLineDash([])}
+let T=totals(m);const [p,l,hh]=wilson(T.k,T.n);if(step==1)updateSel();if(step==1)$('#stats').textContent=`${fmt(T.n)} crashes match the filters · ${T.n?pc(p):'—'} ${MN()} (95% ${T.n?pc(l)+'–'+pc(hh):'—'}) · ${useHeat?'density view: zoom in for points':fmt(shown)+' drawn in this view'}`}
+function mapEvents(){const cv=$('#cv');if(!cv)return;let drag=null,box=null;const cs=Math.cos(54.5*Math.PI/180),uv=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-M.x)/M.s,(e.clientY-r.top-M.y)/M.s]};
+cv.onmousedown=e=>{if(e.shiftKey){const p=uv(e);box={a:p};SEL={u0:p[0],u1:p[0],v0:p[1],v1:p[1]};cv.style.cursor='crosshair'}else drag={x:e.clientX,y:e.clientY,mx:M.x,my:M.y}};
+window.onmouseup=()=>{drag=null;if(box){box=null;cv.style.cursor='grab';if(SEL&&(SEL.u1-SEL.u0)*M.s<8)SEL=null;drawMap()}};
+cv.onmousemove=e=>{if(box){const p=uv(e);SEL={u0:Math.min(box.a[0],p[0]),u1:Math.max(box.a[0],p[0]),v0:Math.min(box.a[1],p[1]),v1:Math.max(box.a[1],p[1])};drawMap(1,2);return}if(drag){M.x=drag.mx+e.clientX-drag.x;M.y=drag.my+e.clientY-drag.y;drawMap(1,2);return}tip(e)};
+cv.onmouseup=()=>{if(drag){drag=null;drawMap()}};
+cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,k=e.deltaY<0?1.3:1/1.3;animateTo({x:px-(px-M.x)*k,y:py-(py-M.y)*k,s:M.s*k},220)};
+const mm=$('#mm');if(mm){mm.value=MODE;mm.onchange=()=>{MODE=mm.value;drawMap()}}
+const zoom=k=>{const b=cv.getBoundingClientRect(),px=b.width/2,py=b.height/2;animateTo({x:px-(px-M.x)*k,y:py-(py-M.y)*k,s:M.s*k},320)};$('#zi').onclick=()=>zoom(1.5);$('#zo').onclick=()=>zoom(1/1.5);$('#zr').onclick=()=>{M.ready=false;drawMap(0,3);reveal()};
+document.querySelectorAll('#legend input').forEach(c=>c.onchange=()=>{sevOn[c.dataset.s]=c.checked?1:0;drawMap()})}
+function tip(e){if(MODE=='heat'||(MODE=='auto'&&M.s<M.s0*2.2)){const t=$('#tip');if(t)t.style.display='none';return}const cv=$('#cv'),t=$('#tip'),r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,m=mask(),sv=col('sev'),la=D.cols.lat,lo=D.cols.lon,cs=Math.cos(54.5*Math.PI/180);let best=-1,bd=64;for(let i=0;i<N;i++){if(!m[i]||la[i]<0||!sevOn[sv[i]])continue;const x=M.x+M.s*(((-8+lo[i]/1e4)+8.5)*cs),y=M.y+M.s*(61-(49+la[i]/1e4)),d=(x-px)**2+(y-py)**2;if(d<bd){bd=d;best=i}}
+if(best<0){t.style.display='none';return}const c=D.cols,d=D.dict;t.style.display='block';t.style.left=Math.min(px+14,r.width-230)+'px';t.style.top=(py+14)+'px';t.innerHTML=`<b style="color:${COL[sv[best]]}">${SEV[sv[best]]}</b> · ${MONTHS[c.month[best]-1]}, ${DOW[c.dow[best]]} ${c.hour[best]>=0?String(c.hour[best]).padStart(2,'0')+':00':''}<br>${d.road_type.labels[c.road_type[best]]}, ${d.speed.labels[c.speed[best]]}<br>${d.surface.labels[c.surface[best]]}<br>${d.force.labels[c.force[best]]}`}
+// ---- shell
+const TABS=[['home','Home'],['overview','Dashboard'],['map','Map'],['trend','Trend'],['rank','Rank'],['compare','Compare'],['data','Data'],['about','About & Help']];
+function render(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<button class="${k==view?'on':''}" data-k="${k}">${t}</button>`).join('');$('#tabs').insertAdjacentHTML('beforeend','<span class="live"><i></i>Live: charts update as you filter</span>');document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.k;render()});
+const solo=view=='about'||view=='home';document.body.classList.toggle('home',view=='home');document.querySelector('header').innerHTML=view=='home'?HERO:HEADER0;$('#filters').style.display=solo?'none':'';document.querySelector('.wrap').classList.toggle('one',solo);document.querySelector('.wrap').style.maxWidth=view=='home'?'none':'';document.querySelector('.wrap').style.padding=view=='home'?'0':'';const mn=$('#main');mn.innerHTML=(PH[view]?`<div class="phead"><div class="crumb"><a onclick="go('home')">Home</a> › ${PH[view][0]}</div><h2>${PH[view][0]}</h2><p>${PH[view][1]}</p></div>`+chips():'')+V[view]()+'';if(view!==lastView){mn.classList.remove('enter','soft');void mn.offsetWidth;mn.classList.add('enter');lastView=view}else{mn.classList.remove('enter','soft');void mn.offsetWidth;mn.classList.add('soft')}countUps();hashSave();if(view=='home')heroMap();
+if(view=='map'||view=='overview'){const fresh=!M.ready||MV!==view;if(fresh){M.ready=false;MV=view;drawMap(0,3);mapEvents();reveal()}else{drawMap();mapEvents();flash()}}
+if(view=='trend'){$('#ta').onchange=e=>{window._ta=+e.target.value;render()};$('#tb').onchange=e=>{window._tb=+e.target.value;render()}}
+if(view=='compare'){const rd=()=>render();$('#cdim').onchange=e=>{window._cd=e.target.value;window._ca=0;window._cb=1;rd()};$('#ca').onchange=e=>{window._ca=+e.target.value;rd()};$('#cb').onchange=e=>{window._cb=+e.target.value;rd()};$('#cswap').onclick=()=>{const a=window._ca??0;window._ca=window._cb??1;window._cb=a;rd()}}}
+window.onresize=()=>{if(view=='map'||view=='overview'){M.ready=false;drawMap()}};
+fetch('data/explorer_data.json').then(r=>r.json()).then(d=>{D=d;N=d.meta.rows;hashLoad();buildFilters();syncFilters();render();window.__ready=true}).catch(e=>{$('#main').innerHTML='<div class="warn">Could not load data. Open this page through a web server (not file://). '+e+'</div>'});
+</script></body></html>
