@@ -1,6 +1,8 @@
 # Run: python3 -m http.server 8765 (in repo root), then python3 tests/e2e.py
 import json,sys,re
 from playwright.sync_api import sync_playwright
+import pathlib
+ROOT=pathlib.Path(__file__).resolve().parent.parent
 BASE='http://localhost:8765/'
 res=[];errs=[]
 def ok(name,cond,info=''):
@@ -20,16 +22,16 @@ with sync_playwright() as p:
         ov=pg.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')
         ok(f'no horizontal overflow @{w}',ov<=0,ov)
         pg.evaluate("document.documentElement.style.scrollBehavior='auto';scrollTo(0,0)"); pg.wait_for_timeout(400)
-        pg.screenshot(path=f'/home/claude/redesign/docs/screenshots/top-{w}.png')
+        pg.screenshot(path=str(ROOT/'docs'/'screens'/f'top-{w}.png'))
         if w in(375,1440):
-            pg.screenshot(path=f'/home/claude/redesign/docs/screenshots/full-{w}.png',full_page=True)
+            pg.screenshot(path=str(ROOT/'docs'/'screens'/f'full-{w}.png'),full_page=True)
         if w==1440:
             # content checks
             ok('KPI total shown',pg.inner_text('#kN')=='104,258')
             ok('KPI serious',pg.inner_text('#kS')=='22.5%'); ok('KPI fatal',pg.inner_text('#kF')=='1.5%')
             ok('finding1',pg.inner_text('#f1big')=='+0.55 pts',pg.inner_text('#f1sub'))
             ok('finding2',pg.inner_text('#f2big')=='+3.24 pts',pg.inner_text('#f2sub'))
-            ok('charts rendered (c1,c2,5 small,adj,1 cmp)',pg.locator('.chart svg').count()==9,pg.locator('.chart svg').count())
+            ok('charts rendered (c1,c2,joint,5 small,adj,1 cmp)',pg.locator('.chart svg').count()==10,pg.locator('.chart svg').count())
             ok('all points drawn class',pg.evaluate("[...document.querySelectorAll('.chart')].every(c=>c.classList.contains('drawn'))"))
             ok('small-sample flagged (flood)',pg.locator('#c1 .pt[aria-label*="Small sample"]').count()>=1)
             # keyboard
@@ -56,7 +58,7 @@ with sync_playwright() as p:
             ok('csv sums',sum(int(l.split(',')[-6]) for l in txt[1:8])==104258)
             # table
             pg.click('#data summary'); ok('table opens',pg.locator('#tbl tr').count()>=15)
-            ok('nav active set',pg.locator('.nav a[aria-current]').count()==1)
+            ok('nav active set',pg.locator('.sidebar a[aria-current]').count()==1)
             ok('progress bar moves',pg.evaluate("document.querySelector('.progress i').style.transform")!='scaleX(0)')
         ctx.close()
     # shareable url load
@@ -68,8 +70,8 @@ with sync_playwright() as p:
     ctx.close()
     # opened straight from disk (file://) must work too
     ctx=b.new_context(viewport={'width':1200,'height':900}); pg=ctx.new_page()
-    pg.goto('file:///home/claude/redesign/index.html'); pg.wait_for_selector('html[data-ready]',timeout=5000)
-    ok('works from file:// (double-click)',pg.inner_text('#kN')=='104,258' and pg.locator('.chart svg').count()==9)
+    pg.goto((ROOT/'index.html').as_uri()); pg.wait_for_selector('html[data-ready]',timeout=5000)
+    ok('works from file:// (double-click)',pg.inner_text('#kN')=='104,258' and pg.locator('.chart svg').count()==10)
     pg.goto(BASE+'index.html'); pg.wait_for_selector('html[data-ready]')
     ok('URL stays clean on load',pg.url==BASE+'index.html',pg.url)
     ctx.close()
@@ -78,10 +80,10 @@ with sync_playwright() as p:
     pg.goto(BASE+'index.html'); pg.wait_for_selector('html[data-ready]'); pg.wait_for_timeout(300)
     ok('reduced motion: content visible without scroll reveal',pg.evaluate("getComputedStyle(document.querySelector('#numbers .reveal')).opacity")=='1')
     ok('reduced motion: no animation on road',pg.evaluate("getComputedStyle(document.querySelector('.road-art .car')).animationName")=='none')
-    pg.emulate_media(media='print'); pg.screenshot(path='/home/claude/redesign/docs/screenshots/print-preview.png',full_page=True)
+    pg.emulate_media(media='print'); pg.screenshot(path=str(ROOT/'docs'/'screens'/'print-preview.png'),full_page=True)
     ctx.close()
     b.close()
 bad=[e for e in errs if 'favicon' not in e[1]]
 ok('no console errors/warnings',not bad,bad[:5])
-json.dump([{'test':n,'pass':c,'info':str(i)} for n,c,i in res],open('/home/claude/redesign/docs/e2e-results.json','w'),indent=1)
+json.dump([{'test':n,'pass':c,'info':str(i)} for n,c,i in res],open(str(ROOT/'docs'/'e2e-results.json'),'w'),indent=1)
 print(sum(c for _,c,_ in res),'/',len(res),'passed'); sys.exit(0 if all(c for _,c,_ in res) else 1)

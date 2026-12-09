@@ -1,11 +1,12 @@
 import { D } from './data.js';
 import { selectGroups, OVERALL, byName, jointCell, summaryRows, toCSV } from './model.js';
-import { compare, signed, fmtP, fmtInt, wilson } from './stats.js';
+import { compare, signed, fmtP, fmtInt, wilson, SMALL_N, pct } from './stats.js';
+import { heatmap } from './heatmap.js';
 import { dotChart } from './charts.js';
 import { initCompare } from './compare.js';
 import { ADJ } from './adj.js';
 import { forestChart } from './forest.js';
-import { initTheme, addToolbars, initDrawer } from './ui.js';
+import { initTheme, addToolbars, initDrawer, initSidebar } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const set = (id, html) => { const e = $(id); if (e) e.innerHTML = html; };
@@ -54,6 +55,36 @@ function buildCharts() {
   });
 }
 
+
+/* ---------- joint analysis (surface x road type) ---------- */
+const J_SURF = ['Dry', 'Wet or damp', 'Frost or ice', 'Snow', 'Flood over 3cm deep', 'Missing / out of range', 'Unknown (self reported)'];
+const J_ROAD = ['Single carriageway', 'Dual carriageway', 'Roundabout', 'One way street', 'Slip road', 'Unknown road type'];
+const J_UNK = /Unknown|Missing/;
+const jraw = (r, c) => { const x = D.joint.find((j) => j[0] === r && j[1] === c); return x ? { n: x[2], k: x[3] } : null; };
+function buildJoint() {
+  heatmap($('cJoint'), {
+    rows: J_SURF, cols: J_ROAD, muteRows: J_UNK, muteCols: J_UNK, cell: jraw, scale: [5, 26],
+    title: 'Serious share of crashes by road surface and road type',
+    desc: 'Heatmap with one cell for each road surface and road type. Each cell shows the percentage of crashes that were serious and the number of crashes.',
+  });
+  const ks = J_SURF.filter((r) => !J_UNK.test(r)), kr = J_ROAD.filter((c) => !J_UNK.test(c));
+  const known = []; ks.forEach((r) => kr.forEach((c) => { const x = jraw(r, c); if (x) known.push({ r, c, ...x }); }));
+  const small = known.filter((x) => x.n < SMALL_N), total = D.total[0];
+  const big4 = ['Dry', 'Wet or damp'].flatMap((r) => ['Single carriageway', 'Dual carriageway'].map((c) => jraw(r, c)));
+  const big4n = big4.reduce((a, x) => a + x.n, 0);
+  const dryShares = kr.map((c) => jraw('Dry', c)).filter((x) => x && x.n >= SMALL_N).map((x) => pct(x.k, x.n));
+  const diffs = kr.map((c) => { const d = jraw('Dry', c), w = jraw('Wet or damp', c); return d && w && d.n >= SMALL_N && w.n >= SMALL_N ? compare(d.n, d.k, w.n, w.k).d : null; }).filter((x) => x != null);
+  set('jointNote', `<h4>How to read this</h4><ul>
+    <li><b>${known.length}</b> cells combine a known surface with a known road type. <b>${small.length}</b> of them hold fewer than ${SMALL_N} crashes (marked †); their shares jump around from small counts and should not be ranked.</li>
+    <li>The four biggest cells (dry or wet, on single or dual carriageways) hold <b>${(100 * big4n / total).toFixed(0)}%</b> of all ${fmtInt(total)} crashes. The shares there are stable.</li>
+    <li>On dry roads the serious share runs from <b>${Math.min(...dryShares).toFixed(1)}%</b> to <b>${Math.max(...dryShares).toFixed(1)}%</b> across road types, while the wet-minus-dry gap inside a road type runs only from <b>${signed(Math.min(...diffs), 1)}</b> to <b>${signed(Math.max(...diffs), 1)}</b> percentage points. Road type separates crashes more than surface does.</li>
+    <li>These cells are raw shares. They are not adjusted for speed limit, light or area (see the adjusted analysis) and they show association, not cause.</li></ul>`);
+  const rows = [];
+  J_SURF.forEach((r) => J_ROAD.forEach((c) => { const x = jraw(r, c); if (x) { const [lo, hi] = wilson(x.k, x.n); rows.push({ r, c, ...x, p: pct(x.k, x.n), lo, hi, unk: J_UNK.test(r) || J_UNK.test(c) }); } }));
+  let h = `<table><caption>Serious share for every road surface and road type combination, Great Britain 2023. Unknown and missing categories are kept for completeness but not interpreted.</caption><thead><tr><th scope="col">Road surface</th><th scope="col">Road type</th><th scope="col">Crashes</th><th scope="col">Serious</th><th scope="col">Serious share</th><th scope="col">95% interval</th><th scope="col">Sample</th></tr></thead><tbody>`;
+  rows.forEach((x) => { h += `<tr><th scope="row">${x.r}</th><td>${x.c}</td><td class="num">${fmtInt(x.n)}</td><td class="num">${fmtInt(x.k)}</td><td class="num">${x.p.toFixed(2)}%</td><td class="num">${x.lo.toFixed(1)}–${x.hi.toFixed(1)}%</td><td>${x.unk ? 'Unknown category' : x.n < SMALL_N ? 'Small (&lt; ' + SMALL_N + ')' : 'Adequate'}</td></tr>`; });
+  set('jointTable', h + '</tbody></table>');
+}
 
 /* ---------- adjusted analysis (forest plot) ---------- */
 function buildAdj() {
@@ -130,14 +161,17 @@ function motion() {
   }), { threshold: 0.05 });
   document.querySelectorAll('.chart').forEach((n) => cio.observe(n));
 
-  const links = [...document.querySelectorAll('.nav a.link')];
+  const links = [...document.querySelectorAll('.sidebar a.link')];
   const secs = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
   const nio = new IntersectionObserver((es) => {
     es.forEach((e) => { if (e.isIntersecting) {
       links.forEach((a) => a.removeAttribute('aria-current'));
       const a = links.find((l) => l.getAttribute('href') === '#' + e.target.id);
-      if (a) { a.setAttribute('aria-current', 'true'); const ul = a.closest('ul'); // move only the nav strip sideways; never touch page scroll
-        if (ul) ul.scrollTo({ left: a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: 'auto' }); }
+      if (a) {
+        a.setAttribute('aria-current', 'true');
+        const nav = a.closest('.sb-nav'); // keep the active link visible inside the sidebar without moving the page
+        if (nav && nav.scrollHeight > nav.clientHeight) { const t = a.offsetTop - nav.offsetTop; if (t < nav.scrollTop || t + a.offsetHeight > nav.scrollTop + nav.clientHeight) nav.scrollTop = Math.max(0, t - nav.clientHeight / 2); }
+      }
     } });
   }, { rootMargin: '-45% 0px -50% 0px' });
   secs.forEach((s) => nio.observe(s));
@@ -147,7 +181,7 @@ function motion() {
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
 }
 
-fillNumbers(); buildCharts(); buildAdj(); buildTable(); initCompare({ toast }); initTheme(toast); addToolbars(toast); initDrawer();
+fillNumbers(); buildCharts(); buildJoint(); buildAdj(); buildTable(); initCompare({ toast }); initTheme(toast); addToolbars(toast); initDrawer(); initSidebar();
 $('dlCsv').onclick = downloadCSV; $('dlCsv2').onclick = downloadCSV;
 $('print').onclick = () => { document.querySelectorAll('details.table-wrap').forEach((d) => (d.open = true)); print(); };
 motion();

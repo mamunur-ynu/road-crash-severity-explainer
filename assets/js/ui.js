@@ -10,20 +10,22 @@ function download(blob, name) {
 
 /* ---------- theme ---------- */
 export function initTheme(toast) {
-  const btn = document.getElementById('themeBtn');
-  if (!btn) return;
+  const btns = [...document.querySelectorAll('[data-theme-toggle]')];
+  if (!btns.length) return;
   const sync = () => {
     const dark = root.dataset.theme === 'dark';
-    btn.setAttribute('aria-pressed', String(dark));
-    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    btn.querySelector('span').textContent = dark ? 'Light' : 'Dark';
+    btns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(dark));
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      const l = btn.querySelector('span'); if (l) l.textContent = dark ? 'Light' : 'Dark';
+    });
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0D1620' : '#16324F';
   };
-  btn.addEventListener('click', () => {
+  btns.forEach((btn) => btn.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('rcs-theme', root.dataset.theme); } catch (e) { /* storage may be blocked */ }
     sync(); toast(root.dataset.theme === 'dark' ? 'Dark theme' : 'Light theme');
-  });
+  }));
   sync();
 }
 
@@ -91,4 +93,59 @@ export function initDrawer() {
   document.querySelectorAll('[data-open-drawer]').forEach((b) => b.addEventListener('click', () => dlg.showModal()));
   dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+}
+
+/* ---------- sidebar: collapsible on desktop, slide-out drawer on mobile ---------- */
+export function initSidebar() {
+  const sb = document.getElementById('sidebar'), menu = document.getElementById('menuBtn'), close = document.getElementById('sbClose');
+  const overlay = document.getElementById('sbOverlay'), collapse = document.getElementById('sbCollapse'), content = document.getElementById('content');
+  if (!sb || !menu) return;
+  const mq = matchMedia('(max-width: 1099px)');
+  let lastFocus = null;
+  const isOpen = () => document.body.classList.contains('sb-open');
+  const focusables = () => [...sb.querySelectorAll('a[href],button:not([disabled])')].filter((e) => e.offsetParent !== null);
+  const setMobileState = () => { // closed drawer must not be reachable by keyboard or screen reader
+    if (mq.matches && !isOpen()) { sb.setAttribute('inert', ''); sb.setAttribute('aria-hidden', 'true'); }
+    else { sb.removeAttribute('inert'); sb.removeAttribute('aria-hidden'); }
+  };
+  function open() {
+    lastFocus = document.activeElement; document.body.classList.add('sb-open'); overlay.hidden = false;
+    menu.setAttribute('aria-expanded', 'true'); setMobileState();
+    if (content) content.setAttribute('inert', '');
+    requestAnimationFrame(() => (close || focusables()[0]).focus());
+  }
+  function shut(restore = true) {
+    if (!isOpen()) return;
+    document.body.classList.remove('sb-open'); overlay.hidden = true; menu.setAttribute('aria-expanded', 'false');
+    if (content) content.removeAttribute('inert'); setMobileState();
+    if (restore) (lastFocus && document.contains(lastFocus) && lastFocus !== document.body ? menu : menu).focus();
+  }
+  menu.addEventListener('click', () => (isOpen() ? shut() : open()));
+  close.addEventListener('click', () => shut());
+  overlay.addEventListener('click', () => shut());
+  sb.addEventListener('click', (e) => { if (mq.matches && e.target.closest('a.link')) shut(false); });
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen() || !mq.matches) return;
+    if (e.key === 'Escape') { if (!document.getElementById('drawer')?.open) { e.preventDefault(); shut(); } return; }
+    if (e.key === 'Tab') {
+      const f = focusables(); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  // desktop collapse (remembered; ignored on mobile)
+  const setCollapsed = (on) => {
+    document.body.classList.toggle('sb-collapsed', on);
+    collapse.setAttribute('aria-expanded', String(!on));
+    collapse.setAttribute('aria-label', on ? 'Expand sidebar' : 'Collapse sidebar');
+    const l = collapse.querySelector('.lbl'); if (l) l.textContent = on ? 'Expand' : 'Collapse';
+    try { localStorage.setItem('rcs-sb', on ? '1' : '0'); } catch (e) { /* storage may be blocked */ }
+  };
+  collapse.addEventListener('click', () => setCollapsed(!document.body.classList.contains('sb-collapsed')));
+  try { if (localStorage.getItem('rcs-sb') === '1') setCollapsed(true); } catch (e) { /* ignore */ }
+  const onMq = () => { if (!mq.matches) { shut(false); } setMobileState(); };
+  (mq.addEventListener ? mq.addEventListener('change', onMq) : mq.addListener(onMq));
+  setMobileState();
+  // scroll lock + links inside the drawer jump even though the content is inert
 }
